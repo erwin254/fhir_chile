@@ -211,6 +211,11 @@
                             </a>
                         </div>
                         <div class="col-md-4 mb-3">
+                            <a href="{{ route('fhir.nodo') }}" class="btn-modern btn-primary-modern w-100">
+                                <i class="fas fa-network-wired"></i> Nodo NID
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
                             <button class="btn-modern btn-secondary-modern w-100" onclick="showFhirSearch()">
                                 <i class="fas fa-search"></i> Buscar Recursos
                             </button>

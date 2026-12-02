@@ -50,21 +50,10 @@ class FhirElearningSeeder extends Seeder
             'description' => 'Recurso que representa la información demográfica y administrativa de un paciente.',
             'example_data' => [
                 'resourceType' => 'Patient',
-                'id' => 'example-patient',
+                'id' => 'ejemplo-paciente',
                 'identifier' => [
                     [
-                        'use' => 'usual',
-                        'type' => [
-                            'coding' => [
-                                [
-                                    'system' => 'http://terminology.hl7.org/CodeSystem/v2-0203',
-                                    'code' => 'MR',
-                                    'display' => 'Medical Record Number'
-                                ]
-                            ]
-                        ],
-                        'system' => 'http://hospital.sanidad.gob.cl',
-                        'value' => '12345678-9'
+                        'value' => 'ejemplo'
                     ]
                 ],
                 'name' => [
@@ -87,8 +76,8 @@ class FhirElearningSeeder extends Seeder
                     ]
                 ]
             ],
-            'explanation' => 'El recurso Patient contiene información demográfica básica del paciente, incluyendo identificadores, nombre, fecha de nacimiento, género y dirección.',
-            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/ClPatient',
+            'explanation' => 'Ejemplo incompleto. El valor del identificador es la palabra ejemplo y no trae system: el Core 1.9.3 no fija una URI de RUN. Patient.name e identifier son 0..*. Si hay cédula con RUN vigente, el RUN va en identifier. No hay slice de RUN en este Core.',
+            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl',
             'is_active' => true
         ]);
 
@@ -101,9 +90,7 @@ class FhirElearningSeeder extends Seeder
                 'id' => 'example-encounter',
                 'status' => 'in-progress',
                 'class' => [
-                    'system' => 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
-                    'code' => 'IMP',
-                    'display' => 'inpatient encounter'
+                    'system' => 'http://terminology.hl7.org/CodeSystem/v3-ActCode'
                 ],
                 'subject' => [
                     'reference' => 'Patient/example-patient'
@@ -123,8 +110,8 @@ class FhirElearningSeeder extends Seeder
                     ]
                 ]
             ],
-            'explanation' => 'El recurso Encounter representa un encuentro médico específico, incluyendo el tipo de encuentro, el paciente involucrado, el período de tiempo y la razón del encuentro.',
-            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/ClEncounter',
+            'explanation' => 'Ejemplo incompleto. status y class son 1..1 en EncounterCL. Este ejemplo no trae código de class: IMP, AMB y EMER no se afirman como códigos de class porque no se leyeron en ActCode. Los códigos de tipo leídos son PR Programada, SP Espontánea y CO Comité, con fuerza example.',
+            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/EncounterCL',
             'is_active' => true
         ]);
 
@@ -169,7 +156,7 @@ class FhirElearningSeeder extends Seeder
                 ]
             ],
             'explanation' => 'El recurso Observation captura datos clínicos como signos vitales, resultados de laboratorio, y otras mediciones médicas.',
-            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/ClObservation',
+            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CoreObservacionCL',
             'is_active' => true
         ]);
 
@@ -183,8 +170,7 @@ class FhirElearningSeeder extends Seeder
                 'identifier' => [
                     [
                         'use' => 'official',
-                        'system' => 'http://www.superdesalud.gob.cl',
-                        'value' => '12345678'
+                        'value' => 'ejemplo'
                     ]
                 ],
                 'name' => [
@@ -217,8 +203,8 @@ class FhirElearningSeeder extends Seeder
                     ]
                 ]
             ],
-            'explanation' => 'El recurso Practitioner representa a profesionales de la salud como médicos, enfermeras, y otros proveedores de atención.',
-            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/ClPractitioner',
+            'explanation' => 'Ejemplo incompleto. El prestador del Core tiene slices run y rnpi. El system del RUN es el endpoint que valida el RUN. Este ejemplo no trae system: no se leyó una URI fija.',
+            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePrestadorCl',
             'is_active' => true
         ]);
 
@@ -275,8 +261,8 @@ class FhirElearningSeeder extends Seeder
                     ]
                 ]
             ],
-            'explanation' => 'El recurso Medication define medicamentos y sus propiedades, incluyendo ingredientes activos y concentraciones.',
-            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/ClMedication',
+            'explanation' => 'Ejemplo. En el Core 1.9.3, Medication.code liga a SNOMEDCTMedicationCodes con fuerza example. ATC no es ese binding. El código ATC de este ejemplo no representa el binding del perfil.',
+            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CoreMedicamentoCl',
             'is_active' => true
         ]);
 
@@ -325,8 +311,8 @@ class FhirElearningSeeder extends Seeder
                 ],
                 'conclusion' => 'Panel metabólico completo dentro de rangos normales.'
             ],
-            'explanation' => 'El recurso DiagnosticReport contiene resultados de estudios diagnósticos como laboratorios, imágenes, y otros exámenes.',
-            'chile_core_profile' => 'https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/ClDiagnosticReport',
+            'explanation' => 'Ejemplo de DiagnosticReport de FHIR R4. DiagnosticReport no está en el Core 1.9.3. Este ejemplo no usa un perfil chileno.',
+            'chile_core_profile' => null,
             'is_active' => true
         ]);
 
@@ -416,27 +402,27 @@ class FhirElearningSeeder extends Seeder
             'fhir_resource_id' => $patientResource->id,
             'title' => 'Creación de Recurso Patient',
             'slug' => 'creacion-recurso-patient',
-            'content' => 'En esta lección aprenderás a crear y estructurar un recurso Patient según el perfil chileno de FHIR. El recurso Patient es fundamental para identificar de manera única a cada paciente en el sistema.',
-            'learning_objectives' => '1) Comprender la estructura del recurso Patient\n2) Aplicar identificadores chilenos (RUT)\n3) Estructurar nombres y direcciones según estándares locales',
+            'content' => 'En esta lección se revisa el paciente del Core publicado 1.9.3. Patient.name es 0..*: el nombre no es obligatorio. Patient.identifier también es 0..* y no hay slice de RUN. Si hay cédula con RUN vigente, el texto de la guía dice que el RUN va en identifier. Si se usa el slice NombreOficial, name.use es 1..1 con patrón official. El segundo apellido va en la extensión SegundoApellido. El ejemplo de esta lección deja el identificador con el valor ejemplo y sin system, porque no se leyó una URI fija.',
+            'learning_objectives' => "1) Leer la cardinalidad de Patient.name y Patient.identifier en el Core 1.9.3\n2) Ubicar el RUN en identifier cuando hay cédula con RUN vigente, sin inventar un system\n3) Distinguir el nombre oficial y el segundo apellido",
             'interactive_examples' => [
                 [
-                    'title' => 'Ejemplo de Patient con RUT chileno',
-                    'description' => 'Crear un recurso Patient con identificador RUT chileno',
+                    'title' => 'Paciente de ejemplo, incompleto',
+                    'description' => 'Identificador con valor ejemplo y sin system. No valida contra el Core.',
                     'fhir_data' => $patientResource->example_data
                 ]
             ],
             'quiz_questions' => [
                 [
-                    'question' => '¿Cuál es el sistema de identificación recomendado para pacientes en Chile?',
-                    'options' => ['RUT', 'DNI', 'Pasaporte', 'Carnet de identidad'],
+                    'question' => 'Si hay cédula con RUN vigente, ¿dónde dice el Core 1.9.3 que va el RUN?',
+                    'options' => ['En Patient.identifier', 'En Patient.name', 'En Patient.address', 'En un system fijo que la guía publica'],
                     'correct_answer' => 0,
-                    'explanation' => 'El RUT (Rol Único Tributario) es el identificador estándar para personas en Chile.'
+                    'explanation' => 'El RUN va en identifier. Patient.identifier es 0..* y no hay slice de RUN. No se leyó un system fijo.'
                 ],
                 [
-                    'question' => '¿Qué campo es obligatorio en un recurso Patient?',
-                    'options' => ['name', 'address', 'telecom', 'identifier'],
+                    'question' => 'En el Core Paciente Cl 1.9.3, ¿cuál es la cardinalidad de Patient.name?',
+                    'options' => ['0..*', '1..1', '1..*', '0..0'],
                     'correct_answer' => 0,
-                    'explanation' => 'El campo name es obligatorio para identificar al paciente.'
+                    'explanation' => 'El nombre no es obligatorio. Patient.name es 0..*.'
                 ]
             ],
             'estimated_duration' => 45,
@@ -460,10 +446,10 @@ class FhirElearningSeeder extends Seeder
             ],
             'quiz_questions' => [
                 [
-                    'question' => '¿Qué código se usa para un encuentro hospitalario?',
-                    'options' => ['IMP', 'AMB', 'EMER', 'VR'],
+                    'question' => 'En EncounterCL, ¿qué elementos son 1..1?',
+                    'options' => ['status y class', 'type e identifier', 'IMP y AMB', 'diagnosis y hospitalization'],
                     'correct_answer' => 0,
-                    'explanation' => 'IMP (inpatient) es el código para encuentros hospitalarios.'
+                    'explanation' => 'status y class son 1..1. class liga a ActCode, extensible. Los códigos de tipo leídos son PR, SP y CO, con fuerza example. IMP, AMB y EMER no son ese tipo, y no se afirman como códigos de class.'
                 ]
             ],
             'estimated_duration' => 30,
@@ -480,17 +466,17 @@ class FhirElearningSeeder extends Seeder
             'learning_objectives' => '1) Crear recursos Practitioner\n2) Aplicar identificadores profesionales chilenos\n3) Estructurar información de contacto',
             'interactive_examples' => [
                 [
-                    'title' => 'Practitioner con registro chileno',
-                    'description' => 'Crear un profesional con registro de Superintendencia de Salud',
+                    'title' => 'Prestador de ejemplo, incompleto',
+                    'description' => 'Identificador con valor ejemplo y sin system. No hay una URI fija leída para el RUN.',
                     'fhir_data' => $practitionerResource->example_data
                 ]
             ],
             'quiz_questions' => [
                 [
-                    'question' => '¿Qué sistema se usa para identificar médicos en Chile?',
-                    'options' => ['Superintendencia de Salud', 'Colegio Médico', 'MINSAL', 'SEREMI'],
+                    'question' => 'En el prestador del Core, ¿qué se leyó sobre el system del RUN?',
+                    'options' => ['Es el endpoint que valida el RUN; no hay una URI fija leída', 'Es un código de la Superintendencia de Salud', 'Es el RUT de la organización', 'Es obligatorio publicar el RNPI en name'],
                     'correct_answer' => 0,
-                    'explanation' => 'La Superintendencia de Salud mantiene el registro oficial de profesionales.'
+                    'explanation' => 'El prestador tiene slices run y rnpi. El system del RUN es el endpoint que valida el RUN. No se leyó una URI fija.'
                 ]
             ],
             'estimated_duration' => 35,
@@ -505,20 +491,20 @@ class FhirElearningSeeder extends Seeder
             'title' => 'Prescripción de Medicamentos',
             'slug' => 'prescripcion-medicamentos',
             'content' => 'Aprende a crear recursos Medication para prescripciones médicas en el egreso hospitalario.',
-            'learning_objectives' => '1) Crear recursos Medication\n2) Estructurar ingredientes y concentraciones\n3) Aplicar códigos ATC',
+            'learning_objectives' => "1) Crear recursos Medication\n2) Estructurar ingredientes y concentraciones\n3) Recordar que el binding de Medication.code es SNOMEDCTMedicationCodes con fuerza example, no ATC",
             'interactive_examples' => [
                 [
-                    'title' => 'Medicamento con código ATC',
-                    'description' => 'Crear un medicamento con clasificación ATC',
+                    'title' => 'Medicamento de ejemplo',
+                    'description' => 'El código ATC de este ejemplo no es el binding del Core',
                     'fhir_data' => $medicationResource->example_data
                 ]
             ],
             'quiz_questions' => [
                 [
-                    'question' => '¿Qué sistema de codificación se usa para medicamentos?',
-                    'options' => ['ATC', 'SNOMED', 'LOINC', 'ICD-10'],
+                    'question' => '¿A qué liga Medication.code en el Core 1.9.3?',
+                    'options' => ['SNOMEDCTMedicationCodes, con fuerza example', 'ATC, con fuerza required', 'LOINC', 'ICD-10'],
                     'correct_answer' => 0,
-                    'explanation' => 'ATC (Anatomical Therapeutic Chemical) es el sistema estándar para medicamentos.'
+                    'explanation' => 'El binding es SNOMEDCTMedicationCodes con fuerza example. ATC no es el binding.'
                 ]
             ],
             'estimated_duration' => 40,
@@ -531,7 +517,7 @@ class FhirElearningSeeder extends Seeder
             'fhir_resource_id' => $diagnosticReportResource->id,
             'title' => 'Resumen de Alta Hospitalaria',
             'slug' => 'resumen-alta-hospitalaria',
-            'content' => 'Aprende a crear DiagnosticReport para resúmenes de alta hospitalaria con diagnósticos y recomendaciones.',
+            'content' => 'Este ejemplo usa DiagnosticReport de FHIR R4 para un resumen. DiagnosticReport no está en el Core 1.9.3, así que no se enseña un perfil chileno para este recurso. El diagnóstico del Core publicado es otro perfil.',
             'learning_objectives' => '1) Crear DiagnosticReport\n2) Estructurar conclusiones médicas\n3) Referenciar observaciones relacionadas',
             'interactive_examples' => [
                 [
@@ -559,8 +545,8 @@ class FhirElearningSeeder extends Seeder
             'fhir_resource_id' => $observationResource->id,
             'title' => 'Signos Vitales y Observaciones',
             'slug' => 'signos-vitales-observaciones',
-            'content' => 'Aprende a crear recursos Observation para registrar signos vitales y observaciones clínicas del paciente hospitalizado.',
-            'learning_objectives' => '1) Crear recursos Observation\n2) Aplicar códigos LOINC\n3) Estructurar valores cuantitativos',
+            'content' => 'Aprende a crear recursos Observation para registrar signos vitales y observaciones clínicas del paciente hospitalizado. El perfil general de observación del Core 1.9.3 es CoreObservacionCL. Los signos vitales tienen además el perfil cl-core-signos-vitales. Este ejemplo no afirma que valide contra ninguno de los dos.',
+            'learning_objectives' => "1) Crear recursos Observation\n2) Aplicar códigos LOINC\n3) Distinguir CoreObservacionCL del perfil de signos vitales",
             'interactive_examples' => [
                 [
                     'title' => 'Observación de temperatura corporal',
@@ -626,13 +612,65 @@ class FhirElearningSeeder extends Seeder
             ],
             'quiz_questions' => [
                 [
-                    'question' => '¿Qué código se usa para consultas ambulatorias?',
-                    'options' => ['AMB', 'IMP', 'EMER', 'VR'],
+                    'question' => '¿Cuáles son los códigos de tipo de encuentro leídos en el Core chileno?',
+                    'options' => ['PR, SP y CO', 'AMB, IMP y EMER', 'AMB y VR', 'EMER e IMP'],
                     'correct_answer' => 0,
-                    'explanation' => 'AMB (ambulatory) es el código para consultas ambulatorias.'
+                    'explanation' => 'CSTiposEncuentroCL, fuerza example: PR Programada, SP Espontánea, CO Comité. IMP, AMB y EMER no son el tipo chileno.'
                 ]
             ],
             'estimated_duration' => 40,
+            'order' => 1,
+            'is_active' => true
+        ]);
+
+        $moduloNid = Module::create([
+            'area_id' => $hospitalizado->id,
+            'name' => 'Nodo NID',
+            'slug' => 'nodo-nid',
+            'description' => 'El Núcleo de Interoperabilidad de Datos del MINSAL: índice maestro de pacientes y cómo no confundirlo con el Core publicado.',
+            'objectives' => 'Consultar el MPI por el slice RUN, leer el OperationOutcome si el servidor rechaza, y no confundir el Core publicado 1.9.3 con el build del NID.',
+            'icon' => 'fas fa-project-diagram',
+            'order' => 4,
+            'is_active' => true
+        ]);
+
+        Lesson::create([
+            'module_id' => $moduloNid->id,
+            'fhir_resource_id' => $patientResource->id,
+            'title' => 'Nodo NID',
+            'slug' => 'nodo-nid',
+            'content' => <<<'TEXT'
+El nodo nacional de salud es el Núcleo de Interoperabilidad de Datos (NID) del MINSAL. Cubre el índice maestro de pacientes (MPI) y el directorio de prestadores (HPD). No es el nodo laboral-previsional.
+
+Para consultar el MPI se usa el slice RUN del identificador. En el paciente del build continuo, ese slice es 0..1. En todos los slices, identifier.type es 1..1. En el slice RUN, la extensión digitoVerificador es 1..1 y su URL es http://hl7.org/fhir/StructureDefinition/identifier-checkDigit. No se leyó un system fijo para el RUN: la consulta no debe inventar uno.
+
+Si el servidor rechaza la consulta o el recurso, la respuesta que hay que leer es un OperationOutcome. En FHIR R4, OperationOutcome.issue es 1..*. No es un diagnóstico. Bundle.type, si la respuesta viene en un paquete, es 1..1.
+
+El Core que esta plataforma enseña como publicado es el 1.9.3. El paciente MINSALPaciente del NID 0.4.9 es un build continuo: no es una publicación autorizada y se apoya en el Core del build continuo, no en el 1.9.3. No hay que confundirlos. La ficha de referencia está en /fhir/nodo.
+TEXT,
+            'learning_objectives' => "1) Consultar el MPI por el slice RUN, sin un system inventado\n2) Leer OperationOutcome.issue si el servidor rechaza\n3) No confundir el Core publicado 1.9.3 con el build del NID",
+            'interactive_examples' => [
+                [
+                    'title' => 'Paciente de ejemplo, incompleto',
+                    'description' => 'No es una consulta al MPI y no valida.',
+                    'fhir_data' => $patientResource->example_data
+                ]
+            ],
+            'quiz_questions' => [
+                [
+                    'question' => 'Si el servidor rechaza la consulta al MPI, ¿qué se lee?',
+                    'options' => ['OperationOutcome, con issue 1..*', 'Un Condition de diagnóstico', 'El Core 1.9.3 como si fuera el rechazo', 'Un Bundle sin type'],
+                    'correct_answer' => 0,
+                    'explanation' => 'La respuesta de error es un OperationOutcome. issue es 1..*. No es un diagnóstico. Bundle.type, cuando hay paquete, es 1..1.'
+                ],
+                [
+                    'question' => 'El paciente del NID 0.4.9, ¿sobre qué guía está?',
+                    'options' => ['El build continuo del NID, no el Core 1.9.3 publicado', 'El Core publicado 1.9.3', 'Una URI fija de RUN', 'El nodo laboral-previsional'],
+                    'correct_answer' => 0,
+                    'explanation' => '0.4.9 es build continuo, no publicación autorizada. Se apoya en el Core del build continuo, no en el 1.9.3.'
+                ]
+            ],
+            'estimated_duration' => 20,
             'order' => 1,
             'is_active' => true
         ]);

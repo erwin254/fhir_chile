@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'HL7 Chile Core - FHIR')
+@section('page-title', 'Core Chileno')
 
 @section('content')
 <div class="container-fluid">
@@ -23,18 +24,25 @@
                                 <h5><i class="fas fa-info-circle me-2"></i>Información del Perfil</h5>
                                 <ul class="mb-0">
                                     <li><strong>Versión:</strong> {{ $chileCoreInfo['version'] }}</li>
-                                    <li><strong>URL del Perfil:</strong> 
-                                        <a href="{{ $chileCoreInfo['url'] }}" target="_blank" class="text-decoration-none">
+                                    <li><strong>URL del perfil:</strong>
+                                        <a href="{{ $chileCoreInfo['url'] }}" target="_blank" rel="noopener" class="text-decoration-none">
                                             {{ $chileCoreInfo['url'] }}
                                             <i class="fas fa-external-link-alt ms-1"></i>
                                         </a>
                                     </li>
+                                    @if(!empty($chileCoreInfo['artifacts_url']))
+                                    <li><strong>Artefactos:</strong>
+                                        <a href="{{ $chileCoreInfo['artifacts_url'] }}" target="_blank" rel="noopener" class="text-decoration-none">
+                                            {{ $chileCoreInfo['artifacts_url'] }}
+                                        </a>
+                                    </li>
+                                    @endif
                                 </ul>
                             </div>
 
                             <h3>Recursos FHIR Disponibles</h3>
                             <div class="row">
-                                @foreach($chileCoreInfo['resources'] as $resourceType => $description)
+                                @foreach($chileCoreInfo['resources'] as $resourceType => $info)
                                 <div class="col-md-6 mb-3">
                                     <div class="card border-left-primary">
                                         <div class="card-body">
@@ -42,12 +50,30 @@
                                                 <i class="fas fa-file-medical me-2"></i>
                                                 {{ $resourceType }}
                                             </h5>
-                                            <p class="card-text">{{ $description }}</p>
+                                            <p class="card-text">{{ $info['description'] }}</p>
+                                            @if(!empty($info['profile']))
+                                            <p class="small mb-0">
+                                                <a href="{{ $info['profile'] }}" target="_blank" rel="noopener">{{ $info['profile'] }}</a>
+                                            </p>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
                                 @endforeach
                             </div>
+
+                            @if(!empty($chileCoreInfo['profiles']))
+                            <h3 class="mt-3">Otros perfiles leídos en el mismo Core</h3>
+                            <ul>
+                                @foreach($chileCoreInfo['profiles'] as $profile)
+                                <li>
+                                    {{ $profile['title'] }}:
+                                    <a href="{{ $profile['url'] }}" target="_blank" rel="noopener">{{ $profile['url'] }}</a>
+                                </li>
+                                @endforeach
+                            </ul>
+                            <p>DiagnosticReport no está en el Core 1.9.3.</p>
+                            @endif
                         </div>
                         
                         <div class="col-md-4">
@@ -62,10 +88,25 @@
                                     @if(isset($chileCoreInfo['chile_config']))
                                         <h6>Código de País</h6>
                                         <p><span class="badge bg-primary">{{ $chileCoreInfo['chile_config']['country_code'] }}</span></p>
-                                        
-                                        <h6>Sistema RUT</h6>
-                                        <p><small class="text-muted">{{ $chileCoreInfo['chile_config']['rut_system'] }}</small></p>
-                                        
+
+                                        <h6>RUN</h6>
+                                        <p class="small">No hay un system fijo de RUN en el Core 1.9.3 leído. Si hay cédula con RUN vigente, el RUN va en identifier.</p>
+
+                                        @if(!empty($chileCoreInfo['chile_config']['encounter_type_codes']))
+                                        <h6>Tipo de encuentro</h6>
+                                        <p class="small mb-1">Fuerza example. No son códigos de class.</p>
+                                        <ul class="small">
+                                            @foreach($chileCoreInfo['chile_config']['encounter_type_codes'] as $typeCode)
+                                            <li>{{ $typeCode['code'] }} {{ $typeCode['display'] }}</li>
+                                            @endforeach
+                                        </ul>
+                                        <p class="small">
+                                            <a href="{{ $chileCoreInfo['chile_config']['encounter_type_page'] }}" target="_blank" rel="noopener">Página del code system</a>
+                                        </p>
+                                        @endif
+
+                                        <p class="small"><a href="{{ route('fhir.nodo') }}">Ver el nodo NID</a></p>
+
                                         <h6>Regiones de Chile</h6>
                                         <div class="max-height-200 overflow-auto">
                                             <ul class="list-unstyled small">
@@ -130,7 +171,7 @@
                         <label for="resourceType" class="form-label">Tipo de Recurso</label>
                         <select class="form-select" id="resourceType" name="resource_type" required>
                             <option value="">Seleccionar tipo...</option>
-                            @foreach($chileCoreInfo['resources'] as $resourceType => $description)
+                            @foreach($chileCoreInfo['resources'] as $resourceType => $info)
                             <option value="{{ $resourceType }}">{{ $resourceType }}</option>
                             @endforeach
                         </select>
@@ -138,7 +179,7 @@
                     <div class="mb-3">
                         <label for="resourceData" class="form-label">Datos del Recurso (JSON)</label>
                         <textarea class="form-control" id="resourceData" name="resource_data" rows="10" 
-                                  placeholder='{"resourceType": "Patient", "identifier": [{"system": "http://www.registrocivil.cl/run", "value": "12345678-9"}]}'></textarea>
+                                  placeholder='{"resourceType": "Patient", "identifier": [{"value": "ejemplo"}]}'></textarea>
                     </div>
                 </form>
                 <div id="validationResult" class="mt-3" style="display: none;"></div>
@@ -171,7 +212,7 @@
                         <label for="searchResourceType" class="form-label">Tipo de Recurso</label>
                         <select class="form-select" id="searchResourceType" name="resource_type" required>
                             <option value="">Seleccionar tipo...</option>
-                            @foreach($chileCoreInfo['resources'] as $resourceType => $description)
+                            @foreach($chileCoreInfo['resources'] as $resourceType => $info)
                             <option value="{{ $resourceType }}">{{ $resourceType }}</option>
                             @endforeach
                         </select>
@@ -212,7 +253,7 @@
                         <label for="createResourceType" class="form-label">Tipo de Recurso</label>
                         <select class="form-select" id="createResourceType" name="resource_type" required>
                             <option value="">Seleccionar tipo...</option>
-                            @foreach($chileCoreInfo['resources'] as $resourceType => $description)
+                            @foreach($chileCoreInfo['resources'] as $resourceType => $info)
                             <option value="{{ $resourceType }}">{{ $resourceType }}</option>
                             @endforeach
                         </select>
@@ -220,7 +261,7 @@
                     <div class="mb-3">
                         <label for="createResourceData" class="form-label">Datos del Recurso (JSON)</label>
                         <textarea class="form-control" id="createResourceData" name="resource_data" rows="10" 
-                                  placeholder='{"resourceType": "Patient", "identifier": [{"system": "http://www.registrocivil.cl/run", "value": "12345678-9"}]}'></textarea>
+                                  placeholder='{"resourceType": "Patient", "identifier": [{"value": "ejemplo"}]}'></textarea>
                     </div>
                 </form>
                 <div id="createResult" class="mt-3" style="display: none;"></div>

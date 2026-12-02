@@ -613,9 +613,15 @@
                 </a>
                 <div class="collapse" id="fhirCollapse">
                     <div class="nav-item">
-                        <a href="{{ route('fhir.chile-core') }}" class="nav-link ps-5">
+                        <a href="{{ route('fhir.chile-core') }}" class="nav-link ps-5 {{ request()->routeIs('fhir.chile-core') ? 'active' : '' }}">
                             <i class="fas fa-flag text-info"></i>
                             Core Chileno
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="{{ route('fhir.nodo') }}" class="nav-link ps-5 {{ request()->routeIs('fhir.nodo') ? 'active' : '' }}">
+                            <i class="fas fa-network-wired text-info"></i>
+                            Nodo NID
                         </a>
                     </div>
                     <div class="nav-item">

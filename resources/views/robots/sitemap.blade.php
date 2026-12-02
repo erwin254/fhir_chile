@@ -13,6 +13,12 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>{{ $base_url }}/fhir/nodo</loc>
+        <lastmod>{{ now()->format('Y-m-d') }}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>{{ $base_url }}/fhir/artifacts</loc>
         <lastmod>{{ now()->format('Y-m-d') }}</lastmod>
         <changefreq>daily</changefreq>
