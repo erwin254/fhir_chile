@@ -171,6 +171,13 @@ return [
         ],
         'visible' => 'La ley no exige FHIR ni el NID.',
         'standard' => 'El estándar técnico lo fija el reglamento del artículo 13. Esta página no lo da por publicado.',
+        'hl7' => [
+            'law' => 'La ley obliga a interoperar y no nombra HL7.',
+            'guideline' => 'El lineamiento del Ministerio ya eligió FHIR R4, y por eso el sitio enseña HL7.',
+            'url' => 'https://interoperabilidad.minsal.cl/docs/especificacion-de-la-arquitectura/estandares-perfiles.html',
+            'detail' => 'Quien sí nombra HL7 es el lineamiento de arquitectura del Ministerio, no la ley. Dice que el Ministerio decidió usar FHIR R4 como estándar sintáctico, porque es la versión que HL7 revisó. El mismo texto pide adoptar estándares internacionales de organismos reconocidos. Eso no es la Ley 21.668. En la tramitación, un documento del Ministerio de marzo de 2024 propuso que los estándares consideraran versiones de organismos internacionales. Esa frase no está en la ley publicada.',
+            'teaches' => 'La página enseña HL7 FHIR R4 y el Core como la vía que el Ministerio ya eligió para cumplir el deber de la ley. Esta página no dice que la ley exija HL7.',
+        ],
     ],
 
     /*

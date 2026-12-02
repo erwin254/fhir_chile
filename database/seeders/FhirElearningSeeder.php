@@ -654,6 +654,8 @@ El acceso que la ley agrega: el Ministerio de Salud, la Superintendencia de Salu
 
 La ley no exige FHIR ni el NID. El estándar técnico lo fija el reglamento del artículo 13. Esta lección no lo da por publicado.
 
+La ley obliga a interoperar y no nombra HL7. El lineamiento del Ministerio ya eligió FHIR R4, y por eso el sitio enseña HL7. Quien sí lo nombra es el lineamiento de arquitectura, no la ley: https://interoperabilidad.minsal.cl/docs/especificacion-de-la-arquitectura/estandares-perfiles.html Ahí dice que el Ministerio decidió usar FHIR R4 como estándar sintáctico, porque es la versión que HL7 revisó. Eso no es la Ley 21.668. Esta lección no dice que la ley exija HL7.
+
 Dos prestadores intercambian solo lo necesario para la continuidad del cuidado, a quien el artículo 13 autoriza. El NID sirve para identificar a la persona, no reemplaza la ficha.
 
 El nodo nacional de salud es el Núcleo de Interoperabilidad de Datos (NID) del MINSAL. Cubre el índice maestro de pacientes (MPI) y el directorio de prestadores (HPD). No es el nodo laboral-previsional.
@@ -664,7 +666,7 @@ Si el servidor rechaza la consulta o el recurso, la respuesta que hay que leer e
 
 El Core que esta plataforma enseña como publicado es el 1.9.3. El paciente MINSALPaciente del NID 0.4.9 es un build continuo: no es una publicación autorizada y se apoya en el Core del build continuo, no en el 1.9.3. No hay que confundirlos. La ficha de referencia está en /fhir/nodo.
 TEXT,
-            'learning_objectives' => "1) Leer los deberes de la Ley 21.668: continuidad del cuidado, quince años y Ley 19.628\n2) No decir que la ley exige FHIR ni el NID\n3) Consultar el MPI por el slice RUN, sin un system inventado\n4) Leer OperationOutcome.issue si el servidor rechaza",
+            'learning_objectives' => "1) Leer los deberes de la Ley 21.668: continuidad del cuidado, quince años y Ley 19.628\n2) La ley obliga a interoperar y no nombra HL7; el lineamiento del Ministerio ya eligió FHIR R4\n3) Consultar el MPI por el slice RUN, sin un system inventado\n4) Leer OperationOutcome.issue si el servidor rechaza",
             'interactive_examples' => [
                 [
                     'title' => 'Paciente de ejemplo, incompleto',
@@ -674,15 +676,15 @@ TEXT,
             ],
             'quiz_questions' => [
                 [
-                    'question' => '¿La Ley 21.668 exige usar FHIR o el NID?',
+                    'question' => 'Según el texto publicado, ¿la Ley 21.668 nombra HL7?',
                     'options' => [
-                        'No. No los nombra. El estándar técnico lo fija el reglamento del artículo 13, y esta lección no lo da por publicado',
-                        'Sí, exige FHIR R4',
-                        'Sí, exige el NID',
-                        'Sí, exige el Core 1.9.3',
+                        'No. Obliga a interoperar y no nombra HL7. El lineamiento del Ministerio ya eligió FHIR R4',
+                        'Sí, el Diario Oficial nombra HL7',
+                        'Sí, el artículo 13 nombra el NID',
+                        'Sí, el artículo 12 nombra el Core 1.9.3',
                     ],
                     'correct_answer' => 0,
-                    'explanation' => 'La ley no exige FHIR ni el NID. Obliga a interoperar la ficha para la continuidad del cuidado, a conservarla al menos quince años y a cumplir la Ley 19.628.'
+                    'explanation' => 'La ley obliga a interoperar y no nombra HL7. El lineamiento del Ministerio ya eligió FHIR R4, y por eso el sitio enseña HL7. La ley no exige FHIR ni el NID.'
                 ],
                 [
                     'question' => 'Si el servidor rechaza la consulta al MPI, ¿qué se lee?',

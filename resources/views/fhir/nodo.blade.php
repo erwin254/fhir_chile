@@ -25,6 +25,13 @@
                         <strong>{{ $ley['visible'] }}</strong>
                         {{ $ley['standard'] }}
                     </div>
+                    <div class="alert alert-info">
+                        <p class="mb-2"><strong>{{ $ley['hl7']['law'] }}</strong> {{ $ley['hl7']['guideline'] }}</p>
+                        <p class="mb-2">{{ $ley['hl7']['detail'] }}
+                            <a href="{{ $ley['hl7']['url'] }}" target="_blank" rel="noopener">Estándares y perfiles</a>.
+                        </p>
+                        <p class="mb-0">{{ $ley['hl7']['teaches'] }}</p>
+                    </div>
 
                     <h2>{{ $nid['name'] }}</h2>
                     <p class="lead">{{ $nid['summary'] }}</p>
