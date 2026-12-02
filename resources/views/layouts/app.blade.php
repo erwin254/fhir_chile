@@ -640,6 +640,7 @@
             </div>
         </nav>
         
+        @auth
         <div class="user-info">
             <div class="user-avatar">
                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
@@ -647,6 +648,12 @@
             <div class="user-name">{{ Auth::user()->name }}</div>
             <div class="user-email">{{ Auth::user()->email }}</div>
         </div>
+        @else
+        <div class="user-info">
+            <div class="user-name"><a href="{{ route('login') }}">Iniciar sesión</a></div>
+            <div class="user-email"><a href="{{ route('register') }}">Registrarse</a></div>
+        </div>
+        @endauth
     </div>
 
     <!-- Main Content -->

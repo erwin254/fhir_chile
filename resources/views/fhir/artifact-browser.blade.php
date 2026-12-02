@@ -477,7 +477,7 @@ function showArtifactDetails(artifactId) {
 
 function viewFullArtifact() {
     if (currentArtifact) {
-        window.open(`{{ route('fhir.artifacts.show', '') }}/${currentArtifact.id}`, '_blank');
+        window.open(`{{ url('/fhir/artifacts') }}/${currentArtifact.id}`, '_blank');
     }
 }
 
