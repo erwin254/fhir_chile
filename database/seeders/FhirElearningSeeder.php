@@ -627,8 +627,8 @@ class FhirElearningSeeder extends Seeder
             'area_id' => $hospitalizado->id,
             'name' => 'Nodo NID',
             'slug' => 'nodo-nid',
-            'description' => 'El Núcleo de Interoperabilidad de Datos del MINSAL: índice maestro de pacientes y cómo no confundirlo con el Core publicado.',
-            'objectives' => 'Consultar el MPI por el slice RUN, leer el OperationOutcome si el servidor rechaza, y no confundir el Core publicado 1.9.3 con el build del NID.',
+            'description' => 'La Ley 21.668 obliga a interoperar la ficha para la continuidad del cuidado. El NID identifica a la persona y no reemplaza la ficha.',
+            'objectives' => 'Leer los deberes de la Ley 21.668, sin tratar el reglamento del artículo 13 como publicado. El NID identifica a la persona. Consultar el MPI por el slice RUN, leer el OperationOutcome si el servidor rechaza, y no confundir el Core publicado 1.9.3 con el build del NID.',
             'icon' => 'fas fa-project-diagram',
             'order' => 4,
             'is_active' => true
@@ -640,6 +640,22 @@ class FhirElearningSeeder extends Seeder
             'title' => 'Nodo NID',
             'slug' => 'nodo-nid',
             'content' => <<<'TEXT'
+La Ley 21.668, Diario Oficial 28 de mayo de 2024, modifica la Ley 20.584. El texto está en https://www.bcn.cl/leychile/navegar?idNorma=1203827
+
+La ficha es el instrumento obligatorio. La custodia es de uno o más prestadores, los que hicieron las atenciones. La finalidad es integrar la información y permitir una atención continua, coordinada y centrada en la persona (artículo 12).
+
+Puede ser electrónica, en papel u otro soporte, si el registro es completo y se aseguran acceso oportuno, conservación, confidencialidad y autenticidad del contenido y de los cambios. En papel, el conjunto mínimo de datos lo fija el Ministerio por resolución (artículo 12).
+
+El prestador conserva la ficha al menos quince años. Debe cumplir la Ley 19.628, adoptar medidas para interoperar con otros prestadores, y dar acceso oportuno a lo necesario para la continuidad del cuidado cuando lo pide un profesional que participa directamente en la atención (artículo 13).
+
+El reglamento del Ministerio fija la forma de almacenamiento y las normas de administración, protección, eliminación e interoperabilidad (artículo 13). La ley no nombra FHIR, HL7, el Core ni el NID.
+
+El acceso que la ley agrega: el Ministerio de Salud, la Superintendencia de Salud en su fiscalización, y el prestador individual y los profesionales que participan directamente en la atención, solo los datos esenciales para la continuidad (artículo 13, letras e, f y g).
+
+La ley no exige FHIR ni el NID. El estándar técnico lo fija el reglamento del artículo 13. Esta lección no lo da por publicado.
+
+Dos prestadores intercambian solo lo necesario para la continuidad del cuidado, a quien el artículo 13 autoriza. El NID sirve para identificar a la persona, no reemplaza la ficha.
+
 El nodo nacional de salud es el Núcleo de Interoperabilidad de Datos (NID) del MINSAL. Cubre el índice maestro de pacientes (MPI) y el directorio de prestadores (HPD). No es el nodo laboral-previsional.
 
 Para consultar el MPI se usa el slice RUN del identificador. En el paciente del build continuo, ese slice es 0..1. En todos los slices, identifier.type es 1..1. En el slice RUN, la extensión digitoVerificador es 1..1 y su URL es http://hl7.org/fhir/StructureDefinition/identifier-checkDigit. No se leyó un system fijo para el RUN: la consulta no debe inventar uno.
@@ -648,7 +664,7 @@ Si el servidor rechaza la consulta o el recurso, la respuesta que hay que leer e
 
 El Core que esta plataforma enseña como publicado es el 1.9.3. El paciente MINSALPaciente del NID 0.4.9 es un build continuo: no es una publicación autorizada y se apoya en el Core del build continuo, no en el 1.9.3. No hay que confundirlos. La ficha de referencia está en /fhir/nodo.
 TEXT,
-            'learning_objectives' => "1) Consultar el MPI por el slice RUN, sin un system inventado\n2) Leer OperationOutcome.issue si el servidor rechaza\n3) No confundir el Core publicado 1.9.3 con el build del NID",
+            'learning_objectives' => "1) Leer los deberes de la Ley 21.668: continuidad del cuidado, quince años y Ley 19.628\n2) No decir que la ley exige FHIR ni el NID\n3) Consultar el MPI por el slice RUN, sin un system inventado\n4) Leer OperationOutcome.issue si el servidor rechaza",
             'interactive_examples' => [
                 [
                     'title' => 'Paciente de ejemplo, incompleto',
@@ -657,6 +673,17 @@ TEXT,
                 ]
             ],
             'quiz_questions' => [
+                [
+                    'question' => '¿La Ley 21.668 exige usar FHIR o el NID?',
+                    'options' => [
+                        'No. No los nombra. El estándar técnico lo fija el reglamento del artículo 13, y esta lección no lo da por publicado',
+                        'Sí, exige FHIR R4',
+                        'Sí, exige el NID',
+                        'Sí, exige el Core 1.9.3',
+                    ],
+                    'correct_answer' => 0,
+                    'explanation' => 'La ley no exige FHIR ni el NID. Obliga a interoperar la ficha para la continuidad del cuidado, a conservarla al menos quince años y a cumplir la Ley 19.628.'
+                ],
                 [
                     'question' => 'Si el servidor rechaza la consulta al MPI, ¿qué se lee?',
                     'options' => ['OperationOutcome, con issue 1..*', 'Un Condition de diagnóstico', 'El Core 1.9.3 como si fuera el rechazo', 'Un Bundle sin type'],

@@ -149,6 +149,32 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Ley 21.668
+    |--------------------------------------------------------------------------
+    |
+    | Texto leído en LeyChile, idNorma 1203827. El reglamento del artículo 13
+    | no se trata como publicado.
+    |
+    */
+
+    'ley_21668' => [
+        'name' => 'Ley 21.668',
+        'url' => 'https://www.bcn.cl/leychile/navegar?idNorma=1203827',
+        'citation' => 'Texto leído en LeyChile, idNorma 1203827, versión 2024-05-28. Diario Oficial 28 de mayo de 2024, número 43861. Promulgada el 23 de mayo de 2024. Modifica la Ley 20.584.',
+        'duties' => [
+            'La ficha es el instrumento obligatorio. La custodia es de uno o más prestadores, los que hicieron las atenciones. La finalidad es integrar la información y permitir una atención continua, coordinada y centrada en la persona (artículo 12).',
+            'Puede ser electrónica, en papel u otro soporte, si el registro es completo y se aseguran acceso oportuno, conservación, confidencialidad y autenticidad del contenido y de los cambios. En papel, el conjunto mínimo de datos lo fija el Ministerio por resolución (artículo 12).',
+            'El prestador conserva la ficha al menos quince años. Debe cumplir la Ley 19.628, adoptar medidas para interoperar con otros prestadores, y dar acceso oportuno a lo necesario para la continuidad del cuidado cuando lo pide un profesional que participa directamente en la atención (artículo 13).',
+            'El reglamento del Ministerio fija la forma de almacenamiento y las normas de administración, protección, eliminación e interoperabilidad (artículo 13). La ley no nombra FHIR, HL7, el Core ni el NID.',
+            'El acceso que la ley agrega: el Ministerio de Salud, la Superintendencia de Salud en su fiscalización, y el prestador individual y los profesionales que participan directamente en la atención, solo los datos esenciales para la continuidad (artículo 13, letras e, f y g).',
+            'El Ministerio debía actualizar ese reglamento en dieciocho meses desde la vigencia de la modificación. Contados desde el 28 de mayo de 2024, el plazo cae el 28 de noviembre de 2025.',
+        ],
+        'visible' => 'La ley no exige FHIR ni el NID.',
+        'standard' => 'El estándar técnico lo fija el reglamento del artículo 13. Esta página no lo da por publicado.',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Nodo NID (MINSAL)
     |--------------------------------------------------------------------------
     |

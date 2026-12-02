@@ -30,6 +30,7 @@ class FhirController extends Controller
     public function nodo()
     {
         return view('fhir.nodo', [
+            'ley' => config('fhir.ley_21668'),
             'nid' => config('fhir.nid'),
             'coreVersion' => config('fhir.core_version'),
             'coreArtifactsUrl' => config('fhir.core_artifacts_url'),

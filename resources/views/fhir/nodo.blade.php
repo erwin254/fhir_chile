@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Nodo NID - FHIR')
-@section('page-title', 'Nodo NID')
+@section('title', 'Ley 21.668 y nodo NID - FHIR')
+@section('page-title', 'Ley 21.668 y nodo NID')
 
 @section('content')
 <div class="container-fluid">
@@ -9,9 +9,24 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h1 class="card-title mb-0">{{ $nid['name'] }}</h1>
+                    <h1 class="card-title mb-0">{{ $ley['name'] }}</h1>
                 </div>
                 <div class="card-body">
+                    <p>{{ $ley['citation'] }}</p>
+                    <p>
+                        <a href="{{ $ley['url'] }}" target="_blank" rel="noopener">{{ $ley['url'] }}</a>
+                    </p>
+                    <ul>
+                        @foreach($ley['duties'] as $duty)
+                        <li>{{ $duty }}</li>
+                        @endforeach
+                    </ul>
+                    <div class="alert alert-warning">
+                        <strong>{{ $ley['visible'] }}</strong>
+                        {{ $ley['standard'] }}
+                    </div>
+
+                    <h2>{{ $nid['name'] }}</h2>
                     <p class="lead">{{ $nid['summary'] }}</p>
                     <p>Paquete <code>{{ $nid['package'] }}</code>.</p>
                     <div class="alert alert-secondary">{{ $nid['out_of_scope'] }}</div>
