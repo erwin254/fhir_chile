@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Ley 21.668 y nodo NID - FHIR')
-@section('page-title', 'Ley 21.668 y nodo NID')
+@section('title', 'Norma del Estado, Ley 21.668 y nodo NID - FHIR')
+@section('page-title', 'Norma del Estado, Ley 21.668 y nodo NID')
 
 @section('content')
 <div class="container-fluid">
@@ -9,9 +9,22 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h1 class="card-title mb-0">{{ $ley['name'] }}</h1>
+                    <h1 class="card-title mb-0">{{ $decreto['name'] }}</h1>
                 </div>
                 <div class="card-body">
+                    <p>{{ $decreto['citation'] }}</p>
+                    <p>{{ $decreto['decreto_876_note'] }}</p>
+                    <ul>
+                        <li><a href="{{ $decreto['decreto_12_url'] }}" target="_blank" rel="noopener">Decreto 12</a>: {{ $decreto['decreto_12_url'] }}</li>
+                        <li><a href="{{ $decreto['decreto_876_url'] }}" target="_blank" rel="noopener">Decreto 876</a>: {{ $decreto['decreto_876_url'] }}</li>
+                    </ul>
+                    <ul>
+                        @foreach($decreto['points'] as $point)
+                        <li>{{ $point }}</li>
+                        @endforeach
+                    </ul>
+
+                    <h2>{{ $ley['name'] }}</h2>
                     <p>{{ $ley['citation'] }}</p>
                     <p>
                         <a href="{{ $ley['url'] }}" target="_blank" rel="noopener">{{ $ley['url'] }}</a>
@@ -33,7 +46,8 @@
                         <p class="mb-0">{{ $ley['hl7']['teaches'] }}</p>
                     </div>
 
-                    <h2>{{ $nid['name'] }}</h2>
+                    <h2>NID y Core en HL7 FHIR R4</h2>
+                    <h3>{{ $nid['name'] }}</h3>
                     <p class="lead">{{ $nid['summary'] }}</p>
                     <p>Paquete <code>{{ $nid['package'] }}</code>.</p>
                     <div class="alert alert-secondary">{{ $nid['out_of_scope'] }}</div>

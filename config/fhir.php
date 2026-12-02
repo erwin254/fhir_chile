@@ -149,6 +149,32 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Norma técnica del Estado (decreto 12 y decreto 876)
+    |--------------------------------------------------------------------------
+    |
+    | El nodo de este decreto no es el NID. No nombra HL7, FHIR, ficha clínica ni la Ley 21.668.
+    |
+    */
+
+    'decreto_estado' => [
+        'name' => 'Norma técnica del Estado',
+        'citation' => 'Texto leído en la versión LeyChile del decreto 12, última modificación 24 de diciembre de 2025 por el decreto 876. Promulgado el 21 de agosto de 2025. Lo firma Hacienda porque la Ley 21.658 pasó la Secretaría de Gobierno Digital a la Subsecretaría de Hacienda.',
+        'decreto_12_url' => 'https://bcn.cl/OsIA4v',
+        'decreto_876_url' => 'https://bcn.cl/IYK6c1',
+        'decreto_876_note' => 'El 876 está en el Diario Oficial del 24 de diciembre de 2025, número 44.332, CVE 2743271.',
+        'points' => [
+            'Objeto, artículo 1: estándares, protocolos y herramientas para que los órganos de la Administración del Estado interoperen datos, documentos y expedientes electrónicos. Base: Ley 21.180 de transformación digital.',
+            'Interoperar, artículo 2 número 7, texto del 876: poner a disposición datos e información en línea, con la mínima intervención humana y en base a estándares y protocolos comunes.',
+            'Red, artículo 3: conexiones directas y seguras por internet, con nodos alojados en la infraestructura de cada órgano.',
+            'Componentes, artículo 4: nodo, servicios centralizados, gestor de códigos del Estado, catálogo de procedimientos, y lo que se transmite. Los tres primeros los disponibiliza la Secretaría de Gobierno Digital.',
+            'Nodo, artículo 6: componente de software del órgano. La Secretaría ofrece uno. El órgano puede hacer el suyo. Debe conectar de forma segura, enviar y recibir, registrar trazabilidad, hablar con el gestor de autorizaciones, ser la única vía de acceso, encriptar y validar el certificado del nodo consumidor. Los protocolos los autoriza la Secretaría y los detalla la guía técnica del artículo 27.',
+            'El considerando 6 dice que la mesa técnica, donde estuvo el Fondo Nacional de Salud, trabajó con estándares internacionales de organismos reconocidos. No nombra HL7 ni FHIR.',
+            'En las 389 líneas de esa versión no aparecen HL7, FHIR, ficha clínica ni la Ley 21.668.',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Ley 21.668
     |--------------------------------------------------------------------------
     |
@@ -172,8 +198,8 @@ return [
         'visible' => 'La ley no exige FHIR ni el NID.',
         'standard' => 'El estándar técnico lo fija el reglamento del artículo 13. Esta página no lo da por publicado.',
         'hl7' => [
-            'law' => 'La ley obliga a interoperar y no nombra HL7.',
-            'guideline' => 'El lineamiento del Ministerio ya eligió FHIR R4, y por eso el sitio enseña HL7.',
+            'law' => 'La ley no exige HL7.',
+            'guideline' => 'El lineamiento del Ministerio ya eligió FHIR R4, y por eso el sitio lo enseña.',
             'url' => 'https://interoperabilidad.minsal.cl/docs/especificacion-de-la-arquitectura/estandares-perfiles.html',
             'detail' => 'Quien sí nombra HL7 es el lineamiento de arquitectura del Ministerio, no la ley. Dice que el Ministerio decidió usar FHIR R4 como estándar sintáctico, porque es la versión que HL7 revisó. El mismo texto pide adoptar estándares internacionales de organismos reconocidos. Eso no es la Ley 21.668. En la tramitación, un documento del Ministerio de marzo de 2024 propuso que los estándares consideraran versiones de organismos internacionales. Esa frase no está en la ley publicada.',
             'teaches' => 'La página enseña HL7 FHIR R4 y el Core como la vía que el Ministerio ya eligió para cumplir el deber de la ley. Esta página no dice que la ley exija HL7.',
@@ -192,7 +218,7 @@ return [
     'nid' => [
         'name' => 'Núcleo de Interoperabilidad de Datos (NID)',
         'package' => 'hl7.fhir.cl.minsal.nid',
-        'summary' => 'En salud, el nodo nacional es el NID del MINSAL. Cubre el índice maestro de pacientes (MPI) y el directorio de prestadores (HPD), dentro de la Arquitectura Nacional de Interoperabilidad. Estándar FHIR R4.',
+        'summary' => 'En salud, el núcleo de datos es el Núcleo de Interoperabilidad de Datos (NID) del MINSAL. No es el nodo del decreto 12. Cubre el índice maestro de pacientes (MPI) y el directorio de prestadores (HPD), dentro de la Arquitectura Nacional de Interoperabilidad. Paquete hl7.fhir.cl.minsal.nid. Estándar FHIR R4.',
         'out_of_scope' => 'No es el nodo laboral-previsional de la Subsecretaría de Previsión Social.',
         'ci_notice' => '0.4.9 es un build continuo. No es una publicación autorizada. El paciente de ese build se apoya en el Core del build continuo, no en el Core 1.9.3 publicado.',
         'version_disagreement' => 'No hay una sola versión oficial vigente que estas páginas acuerden.',
