@@ -12,6 +12,11 @@ class FhirElearningSeeder extends Seeder
 {
     public function run()
     {
+        if (Area::where('slug', 'hospitalizado')->exists()) {
+            $this->sumarFundamentosEnBaseExistente();
+            return;
+        }
+
         // Crear áreas
         $fundamentos = Area::create([
             'name' => 'Fundamentos',
@@ -91,62 +96,7 @@ class FhirElearningSeeder extends Seeder
             'is_active' => true
         ]);
 
-        $primerPatient = <<<'JSON'
-{
-  "resourceType": "Patient",
-  "id": "ejemplo",
-  "meta": {
-    "profile": [
-      "https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl"
-    ]
-  },
-  "identifier": [
-    {
-      "use": "official",
-      "type": {
-        "coding": [
-          {
-            "system": "https://hl7chile.cl/fhir/ig/clcore/CodeSystem/CSTipoIdentificador",
-            "code": "01",
-            "display": "RUN"
-          }
-        ]
-      },
-      "system": "http://regcivil.cl/Validacion/RUN",
-      "value": "ejemplo"
-    },
-    {
-      "use": "usual",
-      "type": {
-        "coding": [
-          {
-            "system": "https://hl7chile.cl/fhir/ig/clcore/CodeSystem/CSTipoIdentificador",
-            "code": "12",
-            "display": "Número de Ficha Clínica Sistema Local"
-          }
-        ]
-      },
-      "system": "urn:ejemplo:ficha-local",
-      "value": "ejemplo-ficha"
-    }
-  ],
-  "name": [
-    {
-      "use": "official",
-      "family": "Demo",
-      "_family": {
-        "extension": [
-          {
-            "url": "https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/SegundoApellido",
-            "valueString": "Ejemplo"
-          }
-        ]
-      },
-      "given": ["Paciente"]
-    }
-  ]
-}
-JSON;
+        $primerPatient = $this->primerPatientJson();
 
         $encounterResource = FhirResource::create([
             'resource_type' => 'Encounter',
@@ -469,37 +419,10 @@ JSON;
             'fhir_resource_id' => $patientResource->id,
             'title' => 'Creación de Recurso Patient',
             'slug' => 'creacion-recurso-patient',
-            'content' => <<<'TEXT'
-Esta lección arma el paciente del ingreso. El porqué, el árbol y los identificadores están en Fundamentos. Aquí se usa eso.
-
-El encuentro no copia estos datos. Los apunta. Dentro de este servidor la referencia es Patient/ejemplo, el id de esta instancia. El otro sistema, si no tiene ese id, busca el primer identifier: system más value. El value de práctica es la palabra ejemplo. El system es el del ejemplo publicado, y el perfil no lo fija.
-
-La ficha del establecimiento es el segundo identifier. No se guarda dentro del RUN. El tipo MR de v2-0203, que el perfil nombra para quien no tiene documento, tampoco se usa para disfrazar un RUN.
-
-El nombre oficial lleva el primer apellido en family y el segundo en la extensión. name sigue siendo 0..*. Este ejemplo lo trae para que el ingreso se pueda leer, no porque el perfil lo exija.
-TEXT,
-            'learning_objectives' => "1) Armar el paciente que el encuentro va a referenciar\n2) Mantener el RUN y la ficha en nodos distintos\n3) Usar el id local solo en la referencia",
-            'interactive_examples' => [
-                [
-                    'title' => 'JSON de esta lección',
-                    'description' => '',
-                    'fhir_text' => $primerPatient
-                ]
-            ],
-            'quiz_questions' => [
-                [
-                    'question' => 'Si hay cédula con RUN vigente, ¿dónde dice el Core 1.9.3 que va el RUN?',
-                    'options' => ['En Patient.identifier', 'En Patient.name', 'En Patient.address', 'En un system fijo que la guía publica'],
-                    'correct_answer' => 0,
-                    'explanation' => 'El RUN va en identifier. Patient.identifier es 0..* y no hay slice de RUN. No se leyó un system fijo.'
-                ],
-                [
-                    'question' => 'En el Core Paciente Cl 1.9.3, ¿cuál es la cardinalidad de Patient.name?',
-                    'options' => ['0..*', '1..1', '1..*', '0..0'],
-                    'correct_answer' => 0,
-                    'explanation' => 'El nombre no es obligatorio. Patient.name es 0..*.'
-                ]
-            ],
+            'content' => $this->textoIngresoPatient(),
+            'learning_objectives' => $this->objetivosIngresoPatient(),
+            'interactive_examples' => $this->ejemploIngresoPatient($primerPatient),
+            'quiz_questions' => $this->quizIngresoPatient(),
             'estimated_duration' => 45,
             'order' => 1,
             'is_active' => true
@@ -779,6 +702,11 @@ TEXT,
             'is_active' => true
         ]);
 
+        $this->sembrarLeccionesFundamentos($fundamentos, $patientResource, $primerPatient);
+    }
+
+    private function sembrarLeccionesFundamentos($fundamentos, $patientResource, $primerPatient)
+    {
         $moduloFundamentos = Module::create([
             'area_id' => $fundamentos->id,
             'name' => 'Antes del JSON',
@@ -1046,5 +974,149 @@ TEXT,
             'is_active' => true
         ]);
     }
-}
 
+    private function sumarFundamentosEnBaseExistente()
+    {
+        $patientResource = FhirResource::where('resource_type', 'Patient')->first();
+        if (!$patientResource) {
+            return;
+        }
+
+        $primerPatient = $this->primerPatientJson();
+        $lesson = Lesson::where('slug', 'creacion-recurso-patient')->first();
+        if ($lesson) {
+            $lesson->content = $this->textoIngresoPatient();
+            $lesson->learning_objectives = $this->objetivosIngresoPatient();
+            $lesson->interactive_examples = $this->ejemploIngresoPatient($primerPatient);
+            $lesson->quiz_questions = $this->quizIngresoPatient();
+            $lesson->save();
+        }
+
+        if (Lesson::where('slug', 'por-que-interoperar')->exists()) {
+            return;
+        }
+
+        $fundamentos = Area::where('slug', 'fundamentos')->first();
+        if (!$fundamentos) {
+            $fundamentos = Area::create([
+                'name' => 'Fundamentos',
+                'slug' => 'fundamentos',
+                'description' => 'Lo que hay que saber antes de leer un JSON: el intercambio, el perfil y los nodos.',
+                'icon' => 'fas fa-book-open',
+                'color' => '#4F46E5',
+                'order' => 0,
+                'is_active' => true
+            ]);
+        }
+
+        $this->sembrarLeccionesFundamentos($fundamentos, $patientResource, $primerPatient);
+    }
+
+    private function primerPatientJson()
+    {
+        return <<<'JSON'
+{
+  "resourceType": "Patient",
+  "id": "ejemplo",
+  "meta": {
+    "profile": [
+      "https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "type": {
+        "coding": [
+          {
+            "system": "https://hl7chile.cl/fhir/ig/clcore/CodeSystem/CSTipoIdentificador",
+            "code": "01",
+            "display": "RUN"
+          }
+        ]
+      },
+      "system": "http://regcivil.cl/Validacion/RUN",
+      "value": "ejemplo"
+    },
+    {
+      "use": "usual",
+      "type": {
+        "coding": [
+          {
+            "system": "https://hl7chile.cl/fhir/ig/clcore/CodeSystem/CSTipoIdentificador",
+            "code": "12",
+            "display": "Número de Ficha Clínica Sistema Local"
+          }
+        ]
+      },
+      "system": "urn:ejemplo:ficha-local",
+      "value": "ejemplo-ficha"
+    }
+  ],
+  "name": [
+    {
+      "use": "official",
+      "family": "Demo",
+      "_family": {
+        "extension": [
+          {
+            "url": "https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/SegundoApellido",
+            "valueString": "Ejemplo"
+          }
+        ]
+      },
+      "given": ["Paciente"]
+    }
+  ]
+}
+JSON;
+    }
+
+    private function textoIngresoPatient()
+    {
+        return <<<'TEXT'
+Esta lección arma el paciente del ingreso. El porqué, el árbol y los identificadores están en Fundamentos. Aquí se usa eso.
+
+El encuentro no copia estos datos. Los apunta. Dentro de este servidor la referencia es Patient/ejemplo, el id de esta instancia. El otro sistema, si no tiene ese id, busca el primer identifier: system más value. El value de práctica es la palabra ejemplo. El system es el del ejemplo publicado, y el perfil no lo fija.
+
+La ficha del establecimiento es el segundo identifier. No se guarda dentro del RUN. El tipo MR de v2-0203, que el perfil nombra para quien no tiene documento, tampoco se usa para disfrazar un RUN.
+
+El nombre oficial lleva el primer apellido en family y el segundo en la extensión. name sigue siendo 0..*. Este ejemplo lo trae para que el ingreso se pueda leer, no porque el perfil lo exija.
+TEXT;
+    }
+
+    private function objetivosIngresoPatient()
+    {
+        return "1) Armar el paciente que el encuentro va a referenciar\n2) Mantener el RUN y la ficha en nodos distintos\n3) Usar el id local solo en la referencia";
+    }
+
+    private function ejemploIngresoPatient($primerPatient)
+    {
+        return [
+            [
+                'title' => 'JSON de esta lección',
+                'description' => '',
+                'fhir_text' => $primerPatient
+            ]
+        ];
+    }
+
+    private function quizIngresoPatient()
+    {
+        return [
+            [
+                'question' => 'Si hay cédula con RUN vigente, ¿dónde dice el Core 1.9.3 que va el RUN?',
+                'options' => ['En Patient.identifier', 'En Patient.name', 'En Patient.address', 'En un system fijo que la guía publica'],
+                'correct_answer' => 0,
+                'explanation' => 'El RUN va en identifier. Patient.identifier es 0..* y no hay slice de RUN. No se leyó un system fijo.'
+            ],
+            [
+                'question' => 'En el Core Paciente Cl 1.9.3, ¿cuál es la cardinalidad de Patient.name?',
+                'options' => ['0..*', '1..1', '1..*', '0..0'],
+                'correct_answer' => 0,
+                'explanation' => 'El nombre no es obligatorio. Patient.name es 0..*.'
+            ]
+        ];
+    }
+
+}
