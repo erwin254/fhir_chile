@@ -199,22 +199,8 @@ class FhirService
         $errors = [];
         $warnings = [];
 
-        // Verificar que tenga identificador RUT
-        if (!isset($data['identifier']) || empty($data['identifier'])) {
-            $errors[] = 'El paciente debe tener al menos un identificador';
-        } else {
-            $hasRut = false;
-            foreach ($data['identifier'] as $identifier) {
-                if (isset($identifier['system']) && strpos($identifier['system'], 'rut') !== false) {
-                    $hasRut = true;
-                    break;
-                }
-            }
-            
-            if (!$hasRut) {
-                $warnings[] = 'Se recomienda incluir un identificador RUT para pacientes chilenos';
-            }
-        }
+        // Core 1.9.3: name e identifier son 0..*. No hay un system fijo de RUN.
+        $warnings[] = 'Revisión mínima. No valida contra el Core 1.9.3 ni contra el paciente del NID. Si hay cédula con RUN vigente, el RUN va en identifier, sin un system fijo leído.';
 
         // Verificar dirección chilena
         if (isset($data['address']) && !empty($data['address'])) {
@@ -245,10 +231,15 @@ class FhirService
             $errors[] = 'El encuentro debe tener una referencia al paciente';
         }
 
-        // Verificar que tenga clase de encuentro
-        if (!isset($data['class']) || !isset($data['class']['code'])) {
-            $errors[] = 'El encuentro debe tener una clase definida';
+        if (!isset($data['status']) || $data['status'] === '') {
+            $errors[] = 'El encuentro debe tener status. En EncounterCL, status y class son 1..1.';
         }
+
+        if (!isset($data['class'])) {
+            $errors[] = 'El encuentro debe tener class. En EncounterCL, status y class son 1..1.';
+        }
+
+        $warnings[] = 'Los códigos de tipo leídos son PR, SP y CO, con fuerza example. IMP, AMB y EMER no son ese tipo y no se afirman como códigos de class.';
 
         return [
             'valid' => empty($errors),
@@ -264,15 +255,20 @@ class FhirService
     {
         $resources = [];
         foreach (config('fhir.resources', []) as $resourceType => $config) {
-            $resources[$resourceType] = $config['description'];
+            $resources[$resourceType] = [
+                'description' => $config['description'] ?? '',
+                'profile' => $config['profile'] ?? null,
+            ];
         }
 
         return [
             'name' => 'HL7 Chile Core',
             'url' => $this->chileCoreUrl,
-            'description' => 'Perfil chileno de FHIR para interoperabilidad en salud',
-            'version' => '1.0.0',
+            'artifacts_url' => config('fhir.core_artifacts_url'),
+            'description' => 'Core Chileno publicado, versión 1.9.3. No es el build continuo del nodo NID.',
+            'version' => config('fhir.core_version', '1.9.3'),
             'resources' => $resources,
+            'profiles' => config('fhir.profiles', []),
             'chile_config' => config('fhir.chile', [])
         ];
     }

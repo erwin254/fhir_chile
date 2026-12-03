@@ -578,6 +578,12 @@
                 </a>
                 <div class="collapse" id="areasCollapse">
                     <div class="nav-item">
+                        <a href="{{ route('areas.show', 'fundamentos') }}" class="nav-link ps-5">
+                            <i class="fas fa-book-open text-secondary"></i>
+                            Fundamentos
+                        </a>
+                    </div>
+                    <div class="nav-item">
                         <a href="{{ route('areas.show', 'hospitalizado') }}" class="nav-link ps-5">
                             <i class="fas fa-hospital text-primary"></i>
                             Hospitalizado
@@ -613,9 +619,15 @@
                 </a>
                 <div class="collapse" id="fhirCollapse">
                     <div class="nav-item">
-                        <a href="{{ route('fhir.chile-core') }}" class="nav-link ps-5">
+                        <a href="{{ route('fhir.chile-core') }}" class="nav-link ps-5 {{ request()->routeIs('fhir.chile-core') ? 'active' : '' }}">
                             <i class="fas fa-flag text-info"></i>
                             Core Chileno
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="{{ route('fhir.nodo') }}" class="nav-link ps-5 {{ request()->routeIs('fhir.nodo') ? 'active' : '' }}">
+                            <i class="fas fa-network-wired text-info"></i>
+                            Nodo NID
                         </a>
                     </div>
                     <div class="nav-item">
@@ -640,6 +652,7 @@
             </div>
         </nav>
         
+        @auth
         <div class="user-info">
             <div class="user-avatar">
                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
@@ -647,6 +660,12 @@
             <div class="user-name">{{ Auth::user()->name }}</div>
             <div class="user-email">{{ Auth::user()->email }}</div>
         </div>
+        @else
+        <div class="user-info">
+            <div class="user-name"><a href="{{ route('login') }}">Iniciar sesión</a></div>
+            <div class="user-email"><a href="{{ route('register') }}">Registrarse</a></div>
+        </div>
+        @endauth
     </div>
 
     <!-- Main Content -->
@@ -762,6 +781,19 @@
                 const progressContent = document.getElementById('progressContent');
                 progressContent.innerHTML = `
                     <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-secondary">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-secondary">
+                                        <i class="fas fa-book-open"></i> Fundamentos
+                                    </h5>
+                                    <div class="progress mb-2" style="height: 20px;">
+                                        <div class="progress-bar bg-secondary" style="width: 0%;">0%</div>
+                                    </div>
+                                    <p class="card-text">0/1 módulos completados</p>
+                                </div>
+                            </div>
+                        </div>
                         <div class="col-md-6 mb-4">
                             <div class="card border-primary">
                                 <div class="card-body text-center">

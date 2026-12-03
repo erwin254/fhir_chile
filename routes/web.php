@@ -35,6 +35,7 @@ Route::post('/lessons/{slug}/progress', [LessonController::class, 'updateProgres
 
 // Rutas FHIR
 Route::get('/fhir/chile-core', [FhirController::class, 'chileCore'])->name('fhir.chile-core');
+Route::get('/fhir/nodo', [FhirController::class, 'nodo'])->name('fhir.nodo');
 // Rutas del Buscador de Artefactos (ordenadas de más específicas a menos específicas)
 Route::get('/fhir/artifacts/search', [App\Http\Controllers\ArtifactBrowserController::class, 'search'])->name('fhir.artifacts.search');
 Route::get('/fhir/artifacts/stats', [App\Http\Controllers\ArtifactBrowserController::class, 'getStats'])->name('fhir.artifacts.stats');

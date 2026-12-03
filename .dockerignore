@@ -1,2 +1,12 @@
 .git
+.env
+.env.*
 vendor
+node_modules
+fhir_chile.zip
+.phpunit.result.cache
+storage/logs
+storage/framework/cache/data
+storage/framework/sessions
+storage/framework/views
+npm-debug.log

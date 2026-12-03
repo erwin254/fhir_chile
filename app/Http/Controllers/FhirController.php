@@ -25,6 +25,21 @@ class FhirController extends Controller
     }
 
     /**
+     * Ficha del nodo NID. Solo datos leídos; no consulta un servidor.
+     */
+    public function nodo()
+    {
+        return view('fhir.nodo', [
+            'decreto' => config('fhir.decreto_estado'),
+            'ley' => config('fhir.ley_21668'),
+            'nid' => config('fhir.nid'),
+            'coreVersion' => config('fhir.core_version'),
+            'coreArtifactsUrl' => config('fhir.core_artifacts_url'),
+            'coreIgUrl' => config('fhir.chile_core_url'),
+        ]);
+    }
+
+    /**
      * Validar un recurso FHIR
      */
     public function validateResource(Request $request)
