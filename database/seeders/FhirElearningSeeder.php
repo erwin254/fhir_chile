@@ -739,8 +739,8 @@ TEXT,
                 'area_id' => $fundamentos->id,
                 'name' => 'Antes del JSON',
                 'slug' => 'fundamentos',
-                'description' => 'El porqué, la Norma 231, el perfil, el árbol y el identificador. El JSON va al final.',
-                'objectives' => "1) Decir por qué dos sistemas necesitan un paciente común\n2) Distinguir la Ley 21.668 de la Norma Técnica 231 y separar la guía EIS del Core\n3) Leer un recurso como árbol antes de escribir\n4) Ver un solo JSON al final",
+                'description' => 'Para profesionales de la salud: por qué se comparte la ficha, qué significa interoperar, cómo se reconoce al paciente y qué datos acuerda Chile. El JSON va al final.',
+                'objectives' => "1) Explicar por qué la ficha debe acompañar al paciente entre establecimientos\n2) Distinguir la Ley 21.668 de la Norma Técnica 231 y la guía EIS del Core Chileno\n3) Leer una ficha FHIR por sus secciones y sus identificadores\n4) Entender el primer JSON como una ficha llena, no como código",
                 'icon' => 'fas fa-book-open',
                 'order' => 1,
                 'is_active' => true
@@ -755,39 +755,71 @@ TEXT,
                 'title' => 'Por qué se intercambia',
                 'slug' => 'por-que-interoperar',
                 'content' => <<<'TEXT'
-Dos sistemas no comparten la misma base. El hospital tiene su ficha. El centro médico tiene otra. Si la persona llega a urgencia, el segundo sistema no ve la ficha del primero salvo que alguien se la entregue.
+Ejemplo con datos inventados. Una persona de 68 años se atiende el lunes en su CESFAM. Le diagnostican hipertensión, le indican un medicamento y le piden un hemograma. En la ficha queda anotada una alergia a la penicilina. El viernes llega a la urgencia de otro hospital con fiebre y tos.
 
-La Ley 21.668 obliga al prestador a interoperar la ficha para la continuidad del cuidado, a conservarla al menos quince años y a cumplir la Ley 19.628. El texto no nombra FHIR, HL7 ni el Core. El enlace es https://www.bcn.cl/leychile/navegar?idNorma=1203827. El estándar técnico lo fija el reglamento del artículo 13. Esta lección no lo da por publicado.
+La médica de urgencia necesita saber qué medicamentos usa, qué exámenes se hizo y qué alergias registra. Si el sistema de urgencia no puede leer la ficha del CESFAM, esa información no está a la vista. Se puede llamar por teléfono, pedir un resumen en papel o confiar en lo que la persona recuerde. En una urgencia eso cuesta tiempo y aumenta el riesgo de error: la persona no siempre sabe el nombre del remedio ni la dosis.
 
-La Ley 21.668 no nombra FHIR, HL7 ni el Core: https://www.bcn.cl/leychile/navegar?idNorma=1203827 . El estándar técnico que la ley encarga al reglamento del artículo 13 no consta publicado. Aparte, el MINSAL aprobó la Norma Técnica 231 v4.0, obligatoria para todos los establecimientos, que sí nombra HL7 FHIR como estándar de interoperabilidad sintáctica. La aprueba el Decreto Exento N° 74 del 20 de noviembre de 2026 y su guía FHIR R4 es la Guía EIS: https://interoperabilidad.minsal.cl/fhir/ig/eis/ . El lineamiento de arquitectura del Ministerio también eligió FHIR R4.
+La ficha clínica está pensada para acompañar a la persona entre establecimientos. Que el hospital pueda leer y usar lo que el CESFAM registró es lo que llamamos interoperabilidad. El objetivo es la continuidad del cuidado: que la atención de hoy no empiece de cero.
 
-El perfil nacional publicado que vamos a usar es el Core Chileno 1.9.3, CL Paciente: https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl. Un JSON es solo la forma de escribir ese modelo. Antes de ver una llave hay que saber qué se está identificando y por qué el otro sistema lo puede reconocer.
+Qué no es interoperar
+
+No es mandar un PDF ni una foto de la ficha. Un PDF se puede abrir en cualquier computador, pero el sistema del hospital no puede leer esos datos como datos: no puede compararlos, ordenarlos ni usarlos, por ejemplo, para advertir que la persona tiene una alergia.
+
+Interoperar es que dos sistemas intercambien información y que el segundo la entienda y la pueda usar. Para eso hacen falta tres acuerdos:
+
+- La estructura: los dos ordenan la información de la misma forma. Una sección para la persona, otra para la atención, otra para el examen.
+- El lenguaje: los dos usan el mismo código para lo mismo. Un sistema puede escribir "HTA" y otro "hipertensión arterial"; si no hay un código común, el computador no sabe que hablan de lo mismo. Lo mismo pasa con el número de ficha, que no es el RUN.
+- La conexión: una forma de pedir los datos y recibirlos. El sistema de urgencia consulta al del CESFAM y el otro responde.
+
+En Chile ese lenguaje común es HL7 FHIR, versión R4. FHIR no es una base de datos única ni un sistema central: cada establecimiento conserva su ficha, y FHIR es la manera acordada de escribirla y de compartirla.
+
+Quién se conecta con quién
+
+Los nodos son los establecimientos e instituciones que tienen información clínica: un CESFAM, un hospital, una urgencia, un laboratorio, una farmacia, una plataforma de resultados. Cada uno guarda su propia ficha.
+
+Cuando el sistema de urgencia necesita datos, consulta al sistema del otro establecimiento o a un nodo central, y recibe solo lo que le corresponde: la persona, sus atenciones recientes, sus medicamentos, sus alergias. No se mueve la ficha completa de un lado a otro.
+
+En el centro de la red está el NID (Núcleo de Interoperabilidad de Datos) del MINSAL. Es un índice maestro de pacientes y un directorio de prestadores de salud: sirve para reconocer a la persona y saber en qué establecimientos hay registros suyos, para pedir la ficha donde corresponde. No guarda la ficha clínica ni la reemplaza. Tampoco es el nodo del decreto 12 de la Administración del Estado ni tiene relación con el nodo laboral de Previsión Social. Y el NID todavía no tiene una versión oficial publicada: lo que circula es un borrador y un build continuo, que no es publicación autorizada.
+
+El mismo paciente, varios números
+
+Cada establecimiento le pone a la persona un número interno para su ficha: el folio del hospital, el número de ficha del CESFAM. Ese número sirve dentro de ese establecimiento y no dice quién es la persona en otra parte. El RUN es distinto: es nacional y acompaña a la persona. Una misma persona puede tener su RUN y además el número de ficha de cada establecimiento. Para que el otro sistema no los confunda, cada número tiene que decir qué es. Eso se ve en la lección del identificador.
+
+Qué dice la ley
+
+La Ley 21.668 obliga a los prestadores a interoperar la ficha clínica para la continuidad del cuidado, a conservarla al menos quince años y a cumplir la Ley 19.628 sobre datos personales. La ley no nombra HL7 ni FHIR: redacta deberes, no un formato.
+
+La Norma Técnica N° 231 v4.0 sí nombra HL7 FHIR como estándar de interoperabilidad sintáctica. La aprobó el Decreto Exento N° 74 del 20 de noviembre de 2026, se publicó en el Diario Oficial N° 44.619 del 9 de diciembre de 2026 y es obligatoria para todos los establecimientos e instituciones de salud, públicos y privados.
+
+La guía que traduce esa norma a perfiles y códigos es la Guía EIS del MINSAL, v1.0.0 STU 1, sobre FHIR R4. No es el Core Chileno: la EIS es del MINSAL y describe los datos y sus códigos; el Core Chileno 1.9.3 es de HL7 Chile y perfila los recursos, como CL Paciente. Se usan juntos. El lineamiento de arquitectura del Ministerio también eligió FHIR R4.
+
+El estándar técnico que la Ley 21.668 encarga al reglamento del artículo 13 no consta publicado. La Norma 231 no es ese reglamento.
+
+Por qué el JSON va al final
+
+Un JSON es la forma en que el computador escribe una ficha: una lista de etiquetas y valores, como un formulario que la máquina puede leer. No se entiende mirando solo el formulario. Primero hay que saber qué información se comparte, por qué, quién es el paciente y cómo se le reconoce en otra parte. Por eso este módulo deja el JSON para la última lección.
 TEXT,
-                'learning_objectives' => "1) Decir por qué dos sistemas necesitan un paciente común\n2) Separar la ley, la Norma 231, el lineamiento y el Core\n3) Dejar el JSON para el final del módulo",
+                'learning_objectives' => "1) Explicar, con un caso clínico, por qué la ficha debe poder leerse entre establecimientos\n2) Distinguir interoperar de enviar un PDF o una foto\n3) Ubicar a los nodos que intercambian y al NID como índice, no como ficha\n4) Separar la Ley 21.668 de la Norma 231, la guía EIS y el Core Chileno",
                 'interactive_examples' => null,
                 'quiz_questions' => [
                     [
-                        'question' => '¿La Ley 21.668 exige FHIR?',
-                        'options' => [
-                            'No. Obliga a interoperar la ficha y no nombra FHIR.',
-                            'Sí, nombra FHIR R4.',
-                            'Sí, nombra el Core 1.9.3.',
-                            'Sí, nombra el nodo del decreto 12.',
-                        ],
+                        'question' => 'Una persona tiene una alergia a la penicilina anotada en su CESFAM y llega a la urgencia de otro hospital. ¿Qué permite que el sistema de urgencia use ese dato?',
+                        'options' => ['Que ambos sistemas intercambien la información con la misma estructura y el mismo significado, por ejemplo con FHIR y códigos comunes.', 'Que el CESFAM envíe un PDF de la ficha por correo.', 'Que la persona diga de memoria sus alergias.', 'Que ambos establecimientos usen la misma base de datos.'],
                         'correct_answer' => 0,
-                        'explanation' => 'La ley no nombra FHIR. Sí lo hace la Norma Técnica 231 v4.0, obligatoria para los establecimientos, y el lineamiento de arquitectura eligió FHIR R4.'
+                        'explanation' => 'Interoperar es intercambiar datos que el otro sistema entiende y puede usar. Un PDF se abre, pero no se lee como datos; compartir la base no es necesario.'
                     ],
                     [
-                        'question' => '¿Qué es el JSON en este módulo?',
-                        'options' => [
-                            'La escritura del modelo, y va al final.',
-                            'El modelo mismo.',
-                            'La ley.',
-                            'El identificador de la persona.',
-                        ],
+                        'question' => '¿La Ley 21.668 exige usar FHIR?',
+                        'options' => ['No. Obliga a interoperar la ficha y no nombra HL7 ni FHIR; la Norma Técnica 231 sí nombra HL7 FHIR.', 'Sí, la ley nombra FHIR R4.', 'Sí, la ley nombra el Core Chileno 1.9.3.', 'No, ninguna norma chilena nombra FHIR.'],
                         'correct_answer' => 0,
-                        'explanation' => 'El JSON escribe un recurso. No reemplaza la razón del intercambio ni el perfil.'
-                    ]
+                        'explanation' => 'La ley no nombra HL7 ni FHIR. La Norma Técnica 231 v4.0 lo nombra como estándar de interoperabilidad sintáctica, y la guía EIS lo traduce a perfiles y códigos.'
+                    ],
+                    [
+                        'question' => '¿Qué es el NID del MINSAL?',
+                        'options' => ['Un índice maestro de pacientes y directorio de prestadores: ayuda a reconocer a la persona y saber dónde hay registros suyos, pero no reemplaza la ficha clínica.', 'La ficha clínica única de todos los habitantes del país.', 'El nodo de la Administración del Estado del decreto 12.', 'Una base de datos con todos los exámenes del país.'],
+                        'correct_answer' => 0,
+                        'explanation' => 'El NID es el Núcleo de Interoperabilidad de Datos del MINSAL: índice maestro de pacientes y directorio de prestadores. No es la ficha clínica ni el nodo del decreto 12.'
+                    ],
                 ],
                 'estimated_duration' => 20,
                 'order' => 1,
@@ -803,65 +835,59 @@ TEXT,
                 'title' => 'La Norma Técnica 231',
                 'slug' => 'norma-231',
                 'content' => <<<'TEXT'
-La Ley 21.668 obliga a interoperar la ficha para la continuidad del cuidado. No nombra HL7 ni FHIR. Aparte de la ley existe una norma técnica del Ministerio de Salud que sí lo hace.
+La Ley 21.668 dice que hay que interoperar la ficha, pero no dice de qué manera. La Norma Técnica N° 231, Estándares de Información en Salud (EIS), versión 4.0, es la norma del MINSAL que baja eso a datos concretos: qué información mínima debe poder intercambiarse y con qué estándar.
 
-Se llama Norma Técnica N° 231, Estándares de Información en Salud (EIS), versión 4.0. La aprobó el Decreto Exento N° 74, del 20 de noviembre de 2026, y se publicó en el Diario Oficial N° 44.619 del 9 de diciembre de 2026. Deja sin efecto el Decreto Exento N° 9 de 2023.
+La aprobó el Decreto Exento N° 74, del 20 de noviembre de 2026, y se publicó en el Diario Oficial N° 44.619 del 9 de diciembre de 2026. Deja sin efecto el Decreto Exento N° 9 de 2023. Es obligatoria para todos los establecimientos e instituciones de salud del país, públicos y privados.
 
-La norma es de aplicación obligatoria para todos los establecimientos e instituciones de salud del país, públicos y privados. No es el reglamento del artículo 13 de la Ley 21.668, no es el nodo del decreto 12 y no es el NID. Tampoco reemplaza al Core Chileno.
+No es la Ley 21.668, no es el reglamento del artículo 13 de esa ley, no es el nodo del decreto 12 y no es el NID. Tampoco reemplaza al Core Chileno.
 
-¿Qué fija? Los conjuntos de datos y sus estándares semánticos: cómo se identifica a las personas y a los prestadores, qué datos sociodemográficos se registran, cómo se codifican los diagnósticos y exámenes, y cómo se ordenan la dirección y la trazabilidad logística.
+Qué acuerda
 
-En la sección XII.A la norma llama a HL7 FHIR el estándar de interoperabilidad sintáctica. Define cada elemento con tipo de dato, exigencia y ocurrencia:
+La norma fija los conjuntos de datos y sus estándares semánticos: cómo se identifica a las personas y a los prestadores, qué datos sociodemográficos se registran, cómo se codifican los diagnósticos y los exámenes, cómo se ordena la dirección y cómo se registra la trazabilidad logística.
 
-- Exigencia: Obligatorio u Opcional.
-- Ocurrencia: Única o Múltiple.
+Para cada dato define dos reglas, parecidas a las de un formulario clínico:
 
-Esa es la misma idea que la cardinalidad de FHIR. Obligatorio pide al menos un valor; Opcional permite ninguno. Única permite hasta uno; Múltiple permite más de uno. La norma no escribe 0..1 ni 1..*: lo dice con palabras, y la guía EIS lo traduce a artefactos FHIR.
+- Exigencia: Obligatorio u Opcional. Si es obligatorio, el dato debe estar; si es opcional, puede no estar.
+- Ocurrencia: Única o Múltiple. Si es única, se registra una sola vez; si es múltiple, puede registrarse más de una vez.
 
-La guía EIS es v1.0.0 STU 1, sobre FHIR R4. Publica CodeSystem, ValueSet, perfiles de tipo de dato, extensiones y modelos lógicos. Por ejemplo, su perfil de identificador de paciente usa un catálogo que incluye RUN, NIP, Número de Historia Clínica e IPE. Ese catálogo no es el CSTipoIdentificador del Core Chileno: son listas distintas y no se mezclan. La guía EIS no fija un system para el RUN, así que no se inventa una URI.
+Un dato obligatorio y único debe aparecer una vez. Cuando más adelante veas la ficha escrita para computador, eso se escribe 1..1. Un dato opcional y múltiple puede no aparecer o aparecer varias veces; se escribe 0..*. Es la misma idea que verás en la lección "El árbol de nodos".
 
-La guía EIS no es el Core Chileno. La EIS es del MINSAL y describe los datos y sus códigos. El Core 1.9.3 es de HL7 Chile y perfila recursos como Patient o Encounter. Se usan juntos.
+En la sección XII.A, la norma llama a HL7 FHIR el estándar de interoperabilidad sintáctica. La exigencia y la ocurrencia de cada dato se leen con la semántica de las guías de implementación FHIR.
 
-La propia norma dice que no debe usarse como material de formación en fundamentos. Por eso esta lección explica, y la fuente que manda es el texto oficial: https://interoperabilidad.minsal.cl/fhir/ig/eis/es/marco-normativo.html
+La guía EIS
+
+La Guía EIS del MINSAL, v1.0.0 STU 1, sobre FHIR R4, traduce la norma a artefactos que un sistema puede usar: listas de códigos (CodeSystem y ValueSet), perfiles de tipo de dato, extensiones y modelos lógicos. Por ejemplo, su perfil de identificador de paciente usa un catálogo que incluye RUN, NIP, Número de Historia Clínica e IPE.
+
+Ese catálogo no es el CSTipoIdentificador del Core Chileno. Son listas distintas y no se mezclan. La guía EIS no fija una dirección (system) para el RUN, así que no se inventa una.
+
+La guía EIS no es el Core Chileno. La EIS es del MINSAL y describe los datos y sus códigos. El Core Chileno 1.9.3 es de HL7 Chile y perfila los recursos, como Patient o Encounter. Se usan juntos: la norma y la EIS definen qué datos y con qué códigos; el Core define cómo se escriben los recursos clínicos.
+
+La propia norma dice que no debe usarse como material de formación en fundamentos. Este curso explica los fundamentos y cita la norma; no la reemplaza. La fuente oficial es:
+https://interoperabilidad.minsal.cl/fhir/ig/eis/es/marco-normativo.html
 
 Enlaces: guía EIS https://interoperabilidad.minsal.cl/fhir/ig/eis/ ; listas oficiales https://deis.minsal.cl/centrofic/#documentacion
 TEXT,
-                'learning_objectives' => "1) Decir quién aprueba la Norma 231 y a quién obliga\n2) Leer exigencia y ocurrencia como la cardinalidad que se verá en el JSON\n3) Separar la guía EIS del MINSAL del Core Chileno",
+                'learning_objectives' => "1) Explicar qué acuerda la Norma 231 y a quién obliga\n2) Leer exigencia y ocurrencia como las reglas de un formulario clínico\n3) Separar la guía EIS del MINSAL del Core Chileno",
                 'interactive_examples' => null,
                 'quiz_questions' => [
                     [
-                        'question' => '¿Qué norma sí nombra HL7 FHIR como estándar sintáctico?',
-                        'options' => [
-                            'La Norma Técnica 231 v4.0, obligatoria para los establecimientos.',
-                            'La Ley 21.668.',
-                            'El Decreto 12 del Estado.',
-                            'El NID del MINSAL.',
-                        ],
+                        'question' => '¿Qué norma nombra HL7 FHIR como estándar de interoperabilidad sintáctica?',
+                        'options' => ['La Norma Técnica 231 v4.0, obligatoria para todos los establecimientos e instituciones de salud.', 'La Ley 21.668.', 'El decreto 12 de la Administración del Estado.', 'El NID del MINSAL.'],
                         'correct_answer' => 0,
                         'explanation' => 'La Ley 21.668 no nombra HL7. Lo nombra la Norma Técnica 231 v4.0, obligatoria para todos los establecimientos e instituciones de salud, públicos y privados.'
                     ],
                     [
-                        'question' => 'En la Norma 231, ¿qué significa que un elemento sea Obligatorio y Único?',
-                        'options' => [
-                            'Debe aparecer a lo menos una vez y no se repite.',
-                            'Puede no aparecer y puede repetirse.',
-                            'Debe aparecer una sola vez y puede repetirse.',
-                            'No tiene cardinalidad.',
-                        ],
+                        'question' => 'En la Norma 231, un dato es Obligatorio y Único. ¿Qué significa?',
+                        'options' => ['Debe aparecer a lo menos una vez y no se repite.', 'Puede no aparecer y puede repetirse.', 'Debe aparecer una sola vez y puede repetirse.', 'No tiene regla de exigencia.'],
                         'correct_answer' => 0,
-                        'explanation' => 'Obligatorio pide al menos un valor y Único permite hasta uno. Es la misma idea de 1..1 en FHIR.'
+                        'explanation' => 'Obligatorio pide al menos un valor; Único permite hasta uno. Es la misma idea de 1..1 en FHIR.'
                     ],
                     [
                         'question' => '¿La guía EIS es el Core Chileno?',
-                        'options' => [
-                            'No. La EIS es del MINSAL y describe datos y códigos; el Core 1.9.3 es de HL7 Chile y perfila recursos.',
-                            'Sí, la EIS es el Core 1.9.3 con otro nombre.',
-                            'Sí, el MINSAL publica el Core Chileno.',
-                            'No. La EIS es una ley.',
-                        ],
+                        'options' => ['No. La EIS es del MINSAL y describe los datos y sus códigos; el Core 1.9.3 es de HL7 Chile y perfila los recursos clínicos.', 'Sí, la EIS es el Core 1.9.3 con otro nombre.', 'Sí, el MINSAL publica el Core Chileno.', 'No, la EIS es una ley.'],
                         'correct_answer' => 0,
                         'explanation' => 'La EIS es del MINSAL y traduce la Norma 231 a perfiles de tipo de dato y terminologías. El Core 1.9.3 es de HL7 Chile. Se complementan.'
-                    ]
+                    ],
                 ],
                 'estimated_duration' => 20,
                 'order' => 2,
@@ -877,39 +903,60 @@ TEXT,
                 'title' => 'Recurso, perfil e instancia',
                 'slug' => 'recurso-perfil-instancia',
                 'content' => <<<'TEXT'
-Un recurso es el tipo de cosa. Patient es la persona que recibe atención: datos demográficos y administrativos, no el diagnóstico ni el encuentro.
+En una ficha de papel, todo está en la misma hoja: el nombre, el motivo de consulta, los exámenes, las indicaciones. En FHIR la información se separa en fichas más pequeñas, cada una sobre un aspecto de la atención. A esas fichas se les llama recursos.
 
-Un perfil aprieta ese tipo para un país o un caso. El perfil que usamos se llama CL Paciente. Su URL canónica, leída en la guía 1.9.3, es https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl. No se usa el nombre ClPatient: esa URL no está en el Core publicado.
+Los recursos que verás en el curso
 
-Una instancia es una persona concreta escrita según ese perfil. Cuando la instancia declara el perfil, lo hace en meta.profile con esa URL. Declararlo no demuestra que cumpla el perfil. Cumplir es otra revisión.
+- Patient: los datos de la persona, como nombre, identificadores, sexo registral, fecha de nacimiento y dirección. No lleva el diagnóstico ni el encuentro.
+- Encounter: una atención o encuentro clínico. Dice a qué persona atendió, cuándo y dónde.
+- Observation: un examen o una medición, por ejemplo un hemograma o la presión arterial.
+- Condition: un diagnóstico o un problema de salud.
+- MedicationRequest: una indicación de medicamento.
 
-Patient.id es el id de esa instancia dentro de un servidor. Sirve para que, en ese servidor, un encuentro apunte a este paciente. No es el RUN. Otro servidor puede usar otro id para la misma persona. Por eso la identidad que viaja entre sistemas no es el id.
+Las fichas se apuntan entre sí, no se copian. La ficha de la atención dice "esta atención es del paciente X"; el paciente está escrito una sola vez. Un examen apunta a la persona y a la atención en que se hizo.
+
+Qué es el perfil
+
+Un recurso tiene un formato acordado para todos: qué datos lleva, cómo se llaman y cuántas veces pueden aparecer. Ese formato acordado se llama perfil. El perfil es la regla que permite que el sistema del hospital entienda la ficha que escribió el CESFAM.
+
+El perfil chileno que usamos se llama CL Paciente. Es el perfil del recurso Patient y pertenece al Core Chileno 1.9.3, de HL7 Chile. Su dirección es:
+https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl
+
+Esa dirección es la forma de nombrar el perfil. No se inventa ni se cambia. En el Core publicado no existe un perfil con otro nombre, como ClPatient; si aparece, está mal nombrado.
+
+Qué es una instancia
+
+Una instancia es la ficha de una persona concreta, llena según ese perfil. El perfil dice "cómo es una ficha de paciente chilena"; la instancia es "la ficha de esta persona".
+
+Cuando una instancia declara el perfil, lo hace en un campo llamado meta.profile, con la dirección de CL Paciente. Declararlo es como escribir "formulario oficial" en la parte de arriba: dice que pretende seguir ese perfil, pero no demuestra que todos los datos estén bien. Cumplir el perfil es otra revisión.
+
+El id no es el RUN
+
+Cuando un sistema guarda la ficha de una persona, le asigna un número interno: Patient.id. Sirve para que, dentro de ese mismo sistema, la ficha de la atención apunte a esa persona.
+
+Ese número no es el RUN. Otro establecimiento puede usar otro número para la misma persona, y no pasa nada: el RUN y el número de ficha viajan aparte, como identificadores. El id local no sirve para que otro sistema reconozca a la persona.
 TEXT,
-                'learning_objectives' => "1) Distinguir recurso, perfil e instancia\n2) Leer la URL canónica de CL Paciente\n3) Separar el id del servidor y la identidad de la persona",
+                'learning_objectives' => "1) Distinguir recurso, perfil e instancia con ejemplos clínicos\n2) Reconocer CL Paciente como el perfil chileno de Patient y su dirección\n3) Separar el número interno del sistema (Patient.id) del RUN",
                 'interactive_examples' => null,
                 'quiz_questions' => [
                     [
                         'question' => '¿Qué es CL Paciente?',
-                        'options' => [
-                            'El perfil chileno del recurso Patient.',
-                            'Un JSON de ejemplo.',
-                            'El id del servidor.',
-                            'La Ley 21.668.',
-                        ],
+                        'options' => ['El perfil chileno del recurso Patient, del Core Chileno 1.9.3.', 'Un JSON de ejemplo.', 'El número interno del paciente en el servidor.', 'La Ley 21.668.'],
                         'correct_answer' => 0,
-                        'explanation' => 'CL Paciente es el perfil. La URL canónica es CorePacienteCl en el Core 1.9.3.'
+                        'explanation' => 'CL Paciente es el perfil. Su dirección canónica es CorePacienteCl en el Core 1.9.3.'
                     ],
                     [
                         'question' => '¿Qué es Patient.id?',
-                        'options' => [
-                            'El id de la instancia en un servidor.',
-                            'El RUN.',
-                            'El nombre oficial.',
-                            'El perfil.',
-                        ],
+                        'options' => ['El número interno que un sistema le asigna a la ficha de la persona; no es el RUN.', 'El RUN de la persona.', 'El nombre oficial.', 'El perfil del paciente.'],
                         'correct_answer' => 0,
-                        'explanation' => 'El id local no identifica a la persona fuera de ese servidor.'
-                    ]
+                        'explanation' => 'Patient.id es local de ese servidor. Otro servidor puede usar otro id para la misma persona.'
+                    ],
+                    [
+                        'question' => 'Una instancia declara en meta.profile el perfil CL Paciente. ¿Qué significa?',
+                        'options' => ['Que dice seguir ese perfil, pero no garantiza que cumpla todas sus reglas.', 'Que el recurso ya fue validado por el servidor.', 'Que la persona está identificada por su RUN.', 'Que el paciente fue atendido.'],
+                        'correct_answer' => 0,
+                        'explanation' => 'Declarar el perfil no es cumplirlo. Cumplir es otra revisión.'
+                    ],
                 ],
                 'estimated_duration' => 20,
                 'order' => 3,
@@ -925,44 +972,55 @@ TEXT,
                 'title' => 'El árbol de nodos',
                 'slug' => 'arbol-de-nodos',
                 'content' => <<<'TEXT'
-Un recurso es un árbol. Cada nodo tiene nombre, cardinalidad y tipo.
+Una ficha de FHIR se organiza como secciones dentro de secciones. Por ejemplo, la ficha de la persona tiene una lista de identificadores; cada identificador tiene su tipo, su número y quién lo emitió. En el ambiente técnico, cada una de esas secciones se llama nodo. Toda la ficha es un árbol de nodos.
 
-La cardinalidad dice cuántas veces puede aparecer. 0..1 es opcional, una vez. 1..1 es obligatorio, una vez. 0..* es una lista que puede venir vacía. 1..* es una lista con al menos un elemento.
+Para cada nodo, el perfil dice cuántas veces puede aparecer. Esa regla se llama cardinalidad. Se lee así:
 
-En CL Paciente 1.9.3 se leyó:
+- 0..1: puede no estar, o estar una vez. Es opcional.
+- 1..1: debe estar una vez. Es obligatorio.
+- 0..*: es una lista que puede venir vacía. Pueden ser cero, uno o varios.
+- 1..*: es una lista con al menos un elemento.
 
-- Patient.identifier es 0..*. Es una lista de identificadores. Puede no venir ninguno, y pueden venir varios.
-- Patient.name es 0..*. El nombre no es obligatorio.
-- Si se usa el slice NombreOficial, name.use es 1..1 y el patrón es official.
-- Si se usa el slice NombreSocial, name.use es 1..1 y el patrón es usual.
-- Patient.identifier.use, type, system, value y assigner son 0..1. Son hijos de un identificador, no hermanos de Patient.
+Es la misma lógica de un formulario clínico cuando dice "complete este dato" o "marque todos los que correspondan". Solo que ahora está escrito de forma que el computador también lo entiende.
 
-Un hijo no flota. system no es un dato del Patient: es un hijo de un identifier. family no es un dato suelto: es un hijo de un name. El segundo apellido no es otro family. Es la extensión SegundoApellido sobre el family del nombre oficial: https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/SegundoApellido
+Ejemplos en CL Paciente 1.9.3
 
-El texto del perfil, en identifier, dice además: de poseer una cédula de identidad con RUN vigente, este debe ser ingresado. Eso no cambia la cardinalidad a 1..1. La lista sigue siendo 0..*. La regla aparece cuando hay cédula con RUN vigente. El perfil no parte el RUN en un slice propio.
+Se leyó en el perfil publicado:
 
-Cuando más adelante se escriba JSON, cada nodo de este árbol será una clave. Una cardinalidad con * será un arreglo. Una cardinalidad 0..1 será un objeto o un valor, o no estará.
+- Patient.identifier es 0..*. Es la lista de identificadores de la persona. Puede no venir ninguno, y pueden venir varios.
+- Patient.name es 0..*. Es la lista de nombres. En el perfil, el nombre no es obligatorio. Eso no significa que en la práctica no se pida: el perfil técnico no lo exige.
+- Si se usa el apartado NombreOficial, el campo use debe valer official. Si se usa NombreSocial, use debe valer usual. En ambos, use aparece exactamente una vez (1..1).
+- Dentro de un identificador, use, type, system, value y assigner son 0..1. Son hijos de un identificador, no hermanos de Patient. Un hijo no flota solo: vive dentro de su padre.
+- family es el primer apellido y vive dentro de un nombre. El segundo apellido no es otro family: va en la extensión SegundoApellido, sobre el family del nombre oficial:
+https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/SegundoApellido
+
+El texto del perfil agrega una regla: si la persona tiene cédula de identidad con RUN vigente, el RUN debe ser ingresado. Eso no cambia la cardinalidad a 1..1: la lista identifier sigue siendo 0..*. La regla se aplica cuando existe cédula con RUN vigente.
+
+Por qué importa
+
+Cuando más adelante leas el JSON, cada nodo será una etiqueta. Un nodo 0..1 o 1..1 será una sección o un valor; un nodo 0..* o 1..* será una lista entre corchetes. Si falta un dato 1..1, el sistema o el validador lo va a rechazar. La cardinalidad no es un detalle de programación: es lo que el perfil acordó que debe estar siempre y lo que puede faltar.
 TEXT,
-                'learning_objectives' => "1) Leer un recurso como árbol\n2) Usar la cardinalidad antes de escribir\n3) Ver que un hijo solo existe dentro de su padre",
+                'learning_objectives' => "1) Entender una ficha FHIR como secciones dentro de secciones\n2) Leer las cuatro cardinalidades con palabras del formulario clínico\n3) Ubicar el RUN, el segundo apellido y los hijos de un identificador en su lugar",
                 'interactive_examples' => null,
                 'quiz_questions' => [
                     [
                         'question' => 'En CL Paciente 1.9.3, ¿cuál es la cardinalidad de Patient.name?',
                         'options' => ['0..*', '1..1', '1..*', '0..0'],
                         'correct_answer' => 0,
-                        'explanation' => 'El nombre no es obligatorio.'
+                        'explanation' => 'En el perfil, el nombre no es obligatorio: la lista puede venir vacía.'
                     ],
                     [
-                        'question' => '¿Dónde vive el segundo apellido?',
-                        'options' => [
-                            'En la extensión SegundoApellido, sobre family del nombre oficial.',
-                            'En un segundo family.',
-                            'En identifier.',
-                            'En Patient.id.',
-                        ],
+                        'question' => '¿Dónde vive el segundo apellido en CL Paciente?',
+                        'options' => ['En la extensión SegundoApellido, sobre family del nombre oficial.', 'En un segundo family.', 'En identifier.', 'En Patient.id.'],
                         'correct_answer' => 0,
-                        'explanation' => 'El primer apellido va en family. El segundo va en la extensión.'
-                    ]
+                        'explanation' => 'El primer apellido va en family. El segundo va en la extensión SegundoApellido.'
+                    ],
+                    [
+                        'question' => 'Un dato tiene cardinalidad 1..1. ¿Qué significa?',
+                        'options' => ['Debe aparecer exactamente una vez.', 'Puede no aparecer.', 'Puede aparecer varias veces.', 'Es una lista vacía.'],
+                        'correct_answer' => 0,
+                        'explanation' => '1..1 es obligatorio y único: debe estar una vez.'
+                    ],
                 ],
                 'estimated_duration' => 20,
                 'order' => 4,
@@ -978,64 +1036,64 @@ TEXT,
                 'title' => 'El identificador y los otros nodos',
                 'slug' => 'identificador-entre-nodos',
                 'content' => <<<'TEXT'
-El otro sistema no recibe la base. Recibe nodos. Para reconocer a la misma persona necesita un identificador que ambos entiendan, no el id interno de un servidor.
+Una misma persona se atiende en el CESFAM, en el hospital y en el laboratorio. Cada establecimiento tiene su propia ficha y su propio número interno. El sistema del hospital no recibe la base del CESFAM: recibe datos. Para saber que las dos fichas son de la misma persona necesita un identificador que ambos entiendan.
 
-identifier es la lista. Cada elemento de la lista es un nodo identificador, con sus propios hijos:
+Ese identificador no es Patient.id. El id interno solo sirve dentro del servidor que lo creó. El RUN, el número de ficha local y el pasaporte son otra cosa: son identificadores que viajan con la ficha.
 
-- use dice el propósito: usual, official, temp, secondary u old. En el perfil es 0..1. Si hay cédula de identidad nacional, la guía sugiere usarla como identificador.
-- type dice qué documento es. Es 0..1. El binding es extensible al ValueSet VSTiposDocumentos. Ese ValueSet incluye tres sistemas de códigos: CSTipoIdentificador, v2-0203 y CSCodigoDNI.
-- system es el espacio de nombres. El value solo es único dentro de ese system. Dos fichas pueden tener el mismo número si el system es distinto. En el perfil, system es 0..1 y no hay un patrón obligatorio.
-- value es el número o el texto del identificador. Es 0..1.
-- assigner es quién emitió el identificador. Es 0..1.
+Cómo se escribe un identificador
 
-En CSTipoIdentificador se leyeron, entre otros, estos códigos: 01 RUN, 02 RUN provisorio, 03 RUN madre, 05 pasaporte y 12 número de ficha clínica del sistema local. El sistema de ese código es https://hl7chile.cl/fhir/ig/clcore/CodeSystem/CSTipoIdentificador
+En FHIR, identifier es una lista. Cada elemento de la lista es un identificador, con sus propias partes:
 
-El texto del perfil agrega otra regla para quien no tiene documento: el tipo usa v2-0203, que es extensible, y el código MR es el número de registro clínico abierto en el establecimiento. MR no es el RUN. Si la persona tiene RUN y además ficha local, son dos nodos dentro de identifier, no uno solo.
+- value: el número o el texto del documento. Por ejemplo, el RUN o el número de ficha.
+- type: qué documento es. El Core Chileno usa el catálogo CSTipoIdentificador. Algunos códigos leídos: 01 RUN, 02 RUN provisorio, 03 RUN madre, 05 pasaporte y 12 número de ficha clínica del sistema local.
+- system: el espacio o registro al que pertenece ese número. El mismo número en dos sistemas distintos es otro identificador. En el perfil, system es 0..1 y no tiene un valor fijo: la guía no obliga a usar una dirección determinada para el RUN, así que no se inventa una.
+- use: para qué se usa: official, usual, temp, secondary u old, entre otros. Es 0..1. Si hay cédula de identidad nacional, la guía sugiere usarla como identificador oficial.
+- assigner: quién emitió el identificador. Es 0..1.
 
-El ejemplo publicado del Core, Patient/PacienteCL, hace otra cosa en type: pone el código NNCHL del CodeSystem CSCodigoDNI, cuya glosa es Chile, y además la extensión CodigoPaises con el código 152. El system de ese ejemplo es http://regcivil.cl/Validacion/RUN. El perfil no fija esa URI. No se enseña como system oficial. El value de ese ejemplo no se copia en este curso.
+El sistema de ese catálogo de tipos es:
+https://hl7chile.cl/fhir/ig/clcore/CodeSystem/CSTipoIdentificador
 
-La lección que está hoy en el sitio junta en un solo identificador el tipo MR, un system de hospital y un value con forma de RUN. Eso mezcla la ficha local y el RUN. El otro nodo no puede saber cuál de las dos cosas recibió.
+Qué está mal mezclar
 
-Los otros recursos no copian al paciente. Lo apuntan. Encounter.subject es una referencia al paciente. Dentro de un servidor, la referencia usa el id local, por ejemplo Patient/ejemplo. Entre dos servidores, el que recibe busca por el identificador y después usa el id que él mismo guardó. Patient.id no viaja como RUN. El RUN viaja en un nodo identifier.
+Si la persona no tiene documento, el perfil permite otro tipo: el código MR del catálogo v2-0203, que significa número de registro clínico abierto en el establecimiento. MR no es el RUN.
 
-La Norma Técnica 231 v4.0 trae otro catálogo de tipos de identificador, publicado en la guía EIS. Incluye RUN (1), RUN Materno/Progenitor (2), Número de Pasaporte (4), Número de Documento Identificador de País de Origen (5), Número de Identificador Provisorio (NIP, 6), Número de Historia Clínica (7) e Identificación Provisoria del Estudiante (IPE, 8). Es un sistema de códigos del MINSAL, distinto del CSTipoIdentificador del Core. No se mezclan. La guía EIS no fija un system para el RUN; sigue sin inventarse una URI. El perfil de la EIS se llama DEIS Identificador Paciente; el que agrega el dígito verificador es DEIS Identificador Paciente con dígito y usa la extensión http://hl7.org/fhir/StructureDefinition/identifier-checkDigit.
+Si la persona tiene RUN y además ficha local, son dos identificadores hermanos dentro de la lista identifier: uno con el RUN y otro con el número de ficha. No se arma uno solo con el tipo MR y un número que parece RUN: el sistema que recibe no puede saber qué recibió. Tampoco se pone el RUN en Patient.id.
+
+Cómo se conectan las fichas
+
+Los otros recursos no copian al paciente: lo apuntan. Por ejemplo, Encounter.subject es una referencia al paciente. Dentro de un mismo servidor, la referencia usa el id local, como Patient/ejemplo. Entre dos servidores, el que recibe busca a la persona por su identificador y usa el id que él mismo tiene guardado. El RUN viaja en el identifier, no en el id.
+
+El catálogo de la Norma 231
+
+La Norma Técnica 231 v4.0 trae otro catálogo de tipos de identificador, en la guía EIS. Incluye RUN (1), RUN Materno/Progenitor (2), Número de Pasaporte (4), Número de Documento Identificador de País de Origen (5), Número de Identificador Provisorio (NIP, 6), Número de Historia Clínica (7) e Identificación Provisoria del Estudiante (IPE, 8).
+
+Es un catálogo del MINSAL, distinto del CSTipoIdentificador del Core. No se mezclan. La guía EIS no fija una dirección (system) para el RUN. El perfil de la EIS se llama DEIS Identificador Paciente; el que agrega el dígito verificador es DEIS Identificador Paciente con dígito y usa la extensión http://hl7.org/fhir/StructureDefinition/identifier-checkDigit.
+
+El ejemplo publicado del Core, Patient/PacienteCL
+
+El ejemplo publicado del Core hace algo distinto en el tipo del documento: usa el código NNCHL, del catálogo CSCodigoDNI, y agrega la extensión CodigoPaises con el código 152. Para el RUN usa la dirección http://regcivil.cl/Validacion/RUN. El perfil no obliga a usar esa dirección. No se enseña como dirección oficial y el número de ese ejemplo no se copia en este curso.
 TEXT,
-                'learning_objectives' => "1) Leer los hijos de un identifier\n2) Separar el RUN de la ficha local\n3) Ver cómo otro recurso apunta al paciente\n4) Separar el catálogo de la EIS del CSTipoIdentificador del Core",
+                'learning_objectives' => "1) Leer las partes de un identificador y separar RUN de ficha local\n2) Reconocer cómo otro recurso apunta al paciente sin copiarlo\n3) Separar el catálogo de tipos de la EIS del CSTipoIdentificador del Core\n4) No confundir Patient.id con el RUN ni inventar direcciones de system",
                 'interactive_examples' => null,
                 'quiz_questions' => [
                     [
-                        'question' => '¿Qué hace único a un value?',
-                        'options' => [
-                            'El system donde vive. El value solo no alcanza.',
-                            'El value, en cualquier system.',
-                            'Patient.id.',
-                            'El nombre.',
-                        ],
+                        'question' => '¿Qué hace único a un número de identificador (value)?',
+                        'options' => ['El sistema (system) al que pertenece. El número por sí solo no alcanza.', 'El número, en cualquier sistema.', 'Patient.id.', 'El nombre de la persona.'],
                         'correct_answer' => 0,
-                        'explanation' => 'system es el espacio de nombres. El mismo número en otro system es otro identificador.'
+                        'explanation' => 'system es el espacio de nombres. El mismo número en otro sistema es otro identificador.'
                     ],
                     [
-                        'question' => 'Si hay RUN y ficha local, ¿cuántos nodos identifier corresponden?',
-                        'options' => [
-                            'Dos, hermanos dentro de la lista.',
-                            'Uno, con el RUN en el tipo MR.',
-                            'Ninguno, porque name basta.',
-                            'Uno, y el RUN va en Patient.id.',
-                        ],
+                        'question' => 'La persona tiene RUN y también número de ficha local. ¿Cómo se registran?',
+                        'options' => ['En dos identificadores hermanos: uno para el RUN y otro para la ficha local.', 'En un solo identificador, con el tipo MR y el número de RUN.', 'No se registra el RUN, basta el número de ficha.', 'En Patient.id y en el nombre.'],
                         'correct_answer' => 0,
-                        'explanation' => 'Son dos identificadores. MR y el código 12 hablan de la ficha local, no del RUN.'
+                        'explanation' => 'Son dos identificadores distintos. MR y el código 12 hablan de la ficha local, no del RUN.'
                     ],
                     [
                         'question' => '¿Cuál es la relación entre el catálogo de identificadores de la EIS y el CSTipoIdentificador del Core?',
-                        'options' => [
-                            'Son catálogos distintos; no se mezclan.',
-                            'La EIS reemplaza al CSTipoIdentificador del Core.',
-                            'Son el mismo catálogo con otro nombre.',
-                            'El Core usa los códigos de la EIS.',
-                        ],
+                        'options' => ['Son catálogos distintos; no se mezclan.', 'La EIS reemplaza al CSTipoIdentificador del Core.', 'Son el mismo catálogo con otro nombre.', 'El Core usa los códigos de la EIS.'],
                         'correct_answer' => 0,
-                        'explanation' => 'La EIS es un catálogo del MINSAL, publicado en la guía EIS. El CSTipoIdentificador es del Core Chileno. Son listas distintas y no se mezclan. La EIS no fija un system para el RUN.'
-                    ]
+                        'explanation' => 'La EIS es un catálogo del MINSAL; el CSTipoIdentificador es del Core Chileno. Son listas distintas y no se mezclan. La EIS no fija una dirección para el RUN.'
+                    ],
                 ],
                 'estimated_duration' => 20,
                 'order' => 5,
@@ -1051,23 +1109,42 @@ TEXT,
                 'title' => 'El primer JSON',
                 'slug' => 'primer-json',
                 'content' => <<<'TEXT'
-Este es el primer JSON del curso. Cada clave es un nodo del árbol. El arreglo identifier tiene dos nodos hermanos.
+Recién ahora vas a ver el JSON. Un JSON es la forma en que el computador escribe una de esas fichas: una lista de etiquetas y valores, agrupada con llaves. Se lee como un formulario: cada línea dice cómo se llama un dato y qué valor tiene. No es código de programador: es la ficha escrita para que la máquina la lea.
 
-id es ejemplo. Es el id de esta instancia en un servidor de práctica. No es el RUN.
+Este es el primer JSON del curso. Cada etiqueta corresponde a una sección (un nodo) de las lecciones anteriores. Aquí se presenta en la tarjeta de abajo; primero leemos qué hay en él.
 
-meta.profile declara CL Paciente con la URL canónica del Core 1.9.3. Declararlo no valida el recurso.
+Los datos de la persona
 
-El primer identifier tiene use official. Su type usa el código 01, glosa RUN, del CodeSystem CSTipoIdentificador. system es la URI que usa el ejemplo publicado Patient/PacienteCL. El perfil no la exige: identifier.system es 0..1 y no tiene patrón. value es la palabra ejemplo, no un RUN real.
+- resourceType dice que la ficha es Patient: los datos de una persona.
+- id es ejemplo. Es el número interno de esta ficha en el servidor de práctica. No es el RUN.
+- meta.profile declara el perfil CL Paciente con la dirección del Core 1.9.3. Declararlo no valida la ficha.
 
-El segundo identifier es la ficha local. type usa el código 12 del mismo CodeSystem. system es urn:ejemplo:ficha-local. Esa URI no está en la guía: es un espacio de nombres de práctica, para mostrar que la ficha no vive en el mismo system que el RUN. value es ejemplo-ficha.
+Los dos identificadores
 
-name tiene un nodo. use official calza con el slice NombreOficial, donde use es 1..1. family es el primer apellido, Demo. El segundo apellido, Ejemplo, va en la extensión SegundoApellido, no en otro family. given es Paciente.
+La lista identifier trae dos identificadores hermanos. Es el mismo paciente con dos documentos distintos.
 
-No vienen gender, birthDate ni address. En el perfil son 0..1. Esta lección no los necesita para ver la identidad.
+1. El RUN. Tiene use official. Su type usa el código 01, con la palabra RUN, del catálogo CSTipoIdentificador. system es la dirección que usa el ejemplo publicado Patient/PacienteCL; el perfil no la exige, porque identifier.system es 0..1 y no tiene un valor fijo. value es la palabra ejemplo: no es un RUN real.
+2. La ficha local. Tiene use usual. Su type usa el código 12 del mismo catálogo, que dice "Número de Ficha Clínica Sistema Local". system es urn:ejemplo:ficha-local. Esa dirección no está en la guía: es un espacio de nombre de práctica, para mostrar que la ficha local no vive en el mismo sistema que el RUN. value es ejemplo-ficha.
 
-El ejemplo publicado agrega, en el tipo del documento, el código NNCHL y la extensión CodigoPaises. No está en este JSON a propósito. Se lee en https://hl7chile.cl/fhir/ig/clcore/Patient-PacienteCL.json cuando haga falta el documento de otro país o el país de emisión.
+El nombre
+
+name tiene un solo nombre. use official coincide con el apartado NombreOficial, que en el perfil exige use 1..1.
+
+- family es el primer apellido: Demo.
+- El segundo apellido, Ejemplo, va en la extensión SegundoApellido, dentro del family. No va en otro family.
+- given es Paciente.
+
+Lo que no está
+
+No vienen gender, birthDate ni address. En el perfil son 0..1: pueden faltar. Para esta lección no hacen falta para entender la identidad.
+
+El ejemplo publicado Patient/PacienteCL agrega, en el tipo del documento, el código NNCHL y la extensión CodigoPaises. No está en este JSON a propósito. Se puede leer en https://hl7chile.cl/fhir/ig/clcore/Patient-PacienteCL.json cuando se necesite el documento de otro país o el país de emisión.
+
+Cómo se lee
+
+Se lee de afuera hacia adentro: primero la ficha (Patient), después las secciones (identifier, name), después los datos de cada sección (value, system, family). Las llaves agrupan; los corchetes indican listas, como los dos identificadores. Con las lecciones anteriores ya sabes qué significa cada sección; el JSON solo las escribe.
 TEXT,
-                'learning_objectives' => "1) Reconocer en el JSON los nodos de las lecciones anteriores\n2) Separar id, RUN y ficha\n3) No tomar los system de ejemplo como URI oficiales",
+                'learning_objectives' => "1) Leer un JSON como una ficha llena, no como código\n2) Reconocer en él los identificadores, el perfil y el nombre\n3) Separar id, RUN y ficha local\n4) No tomar las direcciones de ejemplo como direcciones oficiales",
                 'interactive_examples' => [
                     [
                         'title' => 'JSON de esta lección',
@@ -1078,32 +1155,29 @@ TEXT,
                 'quiz_questions' => [
                     [
                         'question' => 'En este JSON, ¿qué es id?',
-                        'options' => [
-                            'El id local de la instancia.',
-                            'El RUN.',
-                            'La ficha.',
-                            'El perfil.',
-                        ],
+                        'options' => ['El número interno de la ficha en el servidor de práctica.', 'El RUN de la persona.', 'El número de ficha local.', 'El perfil del paciente.'],
                         'correct_answer' => 0,
                         'explanation' => 'El RUN está en el primer identifier, con value ejemplo. id no es el RUN.'
                     ],
                     [
                         'question' => '¿Por qué hay dos objetos dentro de identifier?',
-                        'options' => [
-                            'Porque el RUN y la ficha local son dos nodos.',
-                            'Porque el nombre se parte en dos.',
-                            'Porque Patient.id se repite.',
-                            'Porque name es 1..1.',
-                        ],
+                        'options' => ['Porque el RUN y la ficha local son dos identificadores distintos.', 'Porque el nombre se parte en dos.', 'Porque Patient.id se repite.', 'Porque name es 1..1.'],
                         'correct_answer' => 0,
                         'explanation' => 'Cada objeto es un identificador. El system de cada uno es distinto.'
-                    ]
+                    ],
+                    [
+                        'question' => '¿Dónde aparece el segundo apellido en el JSON?',
+                        'options' => ['En la extensión SegundoApellido, dentro del family del nombre oficial.', 'En otro family.', 'En identifier.', 'En meta.profile.'],
+                        'correct_answer' => 0,
+                        'explanation' => 'El primer apellido va en family; el segundo va en la extensión SegundoApellido.'
+                    ],
                 ],
                 'estimated_duration' => 20,
                 'order' => 6,
                 'is_active' => true
             ]
         );
+
     }
 
     private function sumarFundamentosEnBaseExistente()

@@ -170,36 +170,56 @@
 @endif
 
 @if($lesson->quiz_questions && count($lesson->quiz_questions) > 0)
-    <div class="mt-6">
+    @php
+        $preguntasQuiz = array_values($lesson->quiz_questions);
+        $totalPreguntasQuiz = count($preguntasQuiz);
+    @endphp
+    <div class="mt-6" id="quizSection">
         <div class="card">
             <div class="card-body">
-                <h2 class="mb-4">
-                    <i class="fas fa-question-circle me-2" style="color: {{ $lesson->module->area->color }};"></i>
-                    Evaluación
-                </h2>
-                
-                @foreach($lesson->quiz_questions as $index => $question)
-                    <div class="mb-5 p-4 border rounded-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                    <h2 class="mb-0">
+                        <i class="fas fa-question-circle me-2" style="color: {{ $lesson->module->area->color }};"></i>
+                        Evaluación
+                    </h2>
+                    <span class="badge bg-secondary fs-6" id="quizProgress">Pregunta 1 de {{ $totalPreguntasQuiz }}</span>
+                </div>
+
+                @foreach($preguntasQuiz as $index => $question)
+                    <div class="quiz-question mb-5 p-4 border rounded-3 {{ $index === 0 ? '' : 'd-none' }}" data-question-index="{{ $index }}">
                         <h4 class="mb-3" style="color: #1e293b;">{{ $index + 1 }}. {{ $question['question'] }}</h4>
-                        
-                        <div class="mb-3">
+
+                        <div class="mb-3 quiz-options">
                             @foreach($question['options'] as $optionIndex => $option)
-                                <label class="d-flex align-items-center p-3 mb-2 rounded-3 border" style="background: #f8fafc; cursor: pointer; transition: all 0.3s ease;">
-                                    <input type="radio" name="question_{{ $index }}" value="{{ $optionIndex }}" class="me-3">
+                                <label class="d-flex align-items-center p-3 mb-2 rounded-3 border quiz-option" style="background: #f8fafc; cursor: pointer; transition: all 0.3s ease;">
+                                    <input type="radio" name="question_{{ $index }}" value="{{ $optionIndex }}" class="me-3" data-correct="{{ $optionIndex === $question['correct_answer'] ? '1' : '0' }}">
                                     <span>{{ $option }}</span>
                                 </label>
                             @endforeach
                         </div>
-                        
+
+                        <div class="quiz-result d-none alert mb-3" role="status"></div>
+
                         <div class="quiz-explanation d-none p-3 rounded-3 mb-3" style="background: #f0f9ff; border-left: 4px solid {{ $lesson->module->area->color }};">
                             <p class="mb-0" style="color: #374151;"><strong>Explicación:</strong> {{ $question['explanation'] }}</p>
                         </div>
-                        
-                        <button onclick="checkAnswer({{ $index }}, {{ $question['correct_answer'] }})" class="btn btn-primary">
-                            <i class="fas fa-check me-2"></i> Verificar Respuesta
-                        </button>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" onclick="checkAnswer({{ $index }})" class="btn btn-primary quiz-check-btn">
+                                <i class="fas fa-check me-2"></i> Verificar Respuesta
+                            </button>
+                            <button type="button" onclick="nextQuestion({{ $index }})" class="btn btn-success quiz-next-btn d-none">
+                                @if($index + 1 < $totalPreguntasQuiz)
+                                    <i class="fas fa-arrow-right me-2"></i> Continuar
+                                @else
+                                    <i class="fas fa-flag-checkered me-2"></i> Finalizar evaluación
+                                @endif
+                            </button>
+                        </div>
                     </div>
                 @endforeach
+
+                <div class="quiz-summary d-none alert alert-info mt-3 mb-0" role="status"></div>
             </div>
         </div>
     </div>
@@ -220,22 +240,107 @@
 
 @push('scripts')
 <script>
-function checkAnswer(questionIndex, correctAnswer) {
-    const selectedAnswer = document.querySelector(`input[name="question_${questionIndex}"]:checked`);
-    const explanation = document.querySelector(`.quiz-explanation`);
-    
+var quizState = {
+    total: {{ $totalPreguntasQuiz ?? (($lesson->quiz_questions && count($lesson->quiz_questions) > 0) ? count($lesson->quiz_questions) : 0) }},
+    current: 0,
+    correct: 0,
+    answered: 0
+};
+
+function checkAnswer(questionIndex) {
+    var block = document.querySelector('.quiz-question[data-question-index="' + questionIndex + '"]');
+    if (!block || block.dataset.verified === '1') {
+        return;
+    }
+
+    var selectedAnswer = block.querySelector('input[type="radio"]:checked');
     if (!selectedAnswer) {
         showWarningModal('Selecciona una respuesta', 'Por favor selecciona una respuesta antes de continuar.');
         return;
     }
-    
-    if (parseInt(selectedAnswer.value) === correctAnswer) {
-        showCorrectAnswerModal('¡Excelente! Tu respuesta es correcta.');
-    } else {
-        showIncorrectAnswerModal('Tu respuesta no es correcta. Revisa la explicación para entender mejor.');
+
+    block.dataset.verified = '1';
+    var isCorrect = selectedAnswer.dataset.correct === '1';
+    quizState.answered++;
+    if (isCorrect) {
+        quizState.correct++;
     }
-    
-    explanation.classList.remove('d-none');
+
+    block.querySelectorAll('input[type="radio"]').forEach(function (input) {
+        input.disabled = true;
+    });
+    block.querySelectorAll('.quiz-option').forEach(function (label) {
+        var input = label.querySelector('input[type="radio"]');
+        label.style.cursor = 'default';
+        if (input.dataset.correct === '1') {
+            label.classList.add('border-success');
+            label.style.background = 'rgba(16, 185, 129, 0.1)';
+        } else if (input.checked) {
+            label.classList.add('border-danger');
+            label.style.background = 'rgba(239, 68, 68, 0.08)';
+        }
+    });
+
+    var result = block.querySelector('.quiz-result');
+    if (result) {
+        result.classList.remove('d-none', 'alert-success', 'alert-danger');
+        result.classList.add(isCorrect ? 'alert-success' : 'alert-danger');
+        result.innerHTML = isCorrect
+            ? '<strong>¡Correcto!</strong> Tu respuesta es correcta.'
+            : '<strong>Incorrecto.</strong> Tu respuesta no es correcta. Revisa la explicación.';
+    }
+
+    var explanation = block.querySelector('.quiz-explanation');
+    if (explanation) {
+        explanation.classList.remove('d-none');
+    }
+
+    var checkButton = block.querySelector('.quiz-check-btn');
+    if (checkButton) {
+        checkButton.classList.add('d-none');
+    }
+    var nextButton = block.querySelector('.quiz-next-btn');
+    if (nextButton) {
+        nextButton.classList.remove('d-none');
+    }
+}
+
+function nextQuestion(questionIndex) {
+    var block = document.querySelector('.quiz-question[data-question-index="' + questionIndex + '"]');
+    if (!block || block.dataset.verified !== '1') {
+        return;
+    }
+
+    if (questionIndex + 1 < quizState.total) {
+        block.classList.add('d-none');
+        var nextBlock = document.querySelector('.quiz-question[data-question-index="' + (questionIndex + 1) + '"]');
+        if (nextBlock) {
+            nextBlock.classList.remove('d-none');
+            quizState.current = questionIndex + 1;
+            var progress = document.getElementById('quizProgress');
+            if (progress) {
+                progress.textContent = 'Pregunta ' + (quizState.current + 1) + ' de ' + quizState.total;
+            }
+            nextBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+    }
+
+    var summary = document.querySelector('.quiz-summary');
+    if (summary) {
+        summary.classList.remove('d-none');
+        summary.innerHTML = '<strong>Evaluación finalizada.</strong> Respuestas correctas: ' + quizState.correct + ' de ' + quizState.total + '.';
+        summary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    var lastNextButton = block.querySelector('.quiz-next-btn');
+    if (lastNextButton) {
+        lastNextButton.disabled = true;
+        lastNextButton.innerHTML = '<i class="fas fa-check me-2"></i> Evaluación finalizada';
+    }
+    var progress = document.getElementById('quizProgress');
+    if (progress) {
+        progress.textContent = 'Pregunta ' + quizState.total + ' de ' + quizState.total + ' · Finalizada';
+    }
 }
 
 function markAsCompleted() {
