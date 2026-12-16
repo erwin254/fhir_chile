@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Norma del Estado, Ley 21.668 y nodo NID - FHIR')
-@section('page-title', 'Norma del Estado, Ley 21.668 y nodo NID')
+@section('title', 'Marco normativo: nodo del Estado, Ley 21.668, Norma 231 y NID - FHIR')
+@section('page-title', 'Marco normativo: nodo del Estado, Ley 21.668, Norma 231 y NID')
 
 @section('content')
 <div class="container-fluid">
@@ -45,6 +45,48 @@
                         </p>
                         <p class="mb-0">{{ $ley['hl7']['teaches'] }}</p>
                     </div>
+
+                    <h2>{{ $norma['name'] }}</h2>
+                    <p>{{ $norma['citation'] }}</p>
+                    <p>{{ $norma['scope'] }}</p>
+                    <div class="alert alert-warning">
+                        <strong>{{ $norma['alert_title'] }}</strong>
+                        {{ $norma['alert_text'] }}
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Punto</th>
+                                    <th>Lo que dice la fuente</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($norma['rows'] as $row)
+                                <tr>
+                                    <td>{{ $row['point'] }}</td>
+                                    <td>{{ $row['says'] }}</td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>{{ $norma['guide'] }}</p>
+                    <ul>
+                        <li><a href="{{ $norma['urls']['ig'] }}" target="_blank" rel="noopener">Guía EIS</a>: {{ $norma['urls']['ig'] }}</li>
+                        <li><a href="{{ $norma['urls']['framework'] }}" target="_blank" rel="noopener">Marco normativo de la guía</a>: {{ $norma['urls']['framework'] }}</li>
+                        <li><a href="{{ $norma['urls']['csv'] }}" target="_blank" rel="noopener">Listas y anexos CSV</a>: {{ $norma['urls']['csv'] }}</li>
+                        <li><a href="{{ $norma['urls']['implementation_guide'] }}" target="_blank" rel="noopener">URL oficial de la guía</a>: {{ $norma['urls']['implementation_guide'] }}</li>
+                    </ul>
+                    <div class="alert alert-secondary">
+                        {{ $norma['training_notice'] }}
+                    </div>
+                    <h3>Cambios v4</h3>
+                    <ul>
+                        @foreach($norma['v4_changes'] as $change)
+                        <li>{{ $change }}</li>
+                        @endforeach
+                    </ul>
 
                     <h2>NID y Core en HL7 FHIR R4</h2>
                     <h3>{{ $nid['name'] }}</h3>

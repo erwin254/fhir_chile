@@ -32,6 +32,7 @@ class FhirController extends Controller
         return view('fhir.nodo', [
             'decreto' => config('fhir.decreto_estado'),
             'ley' => config('fhir.ley_21668'),
+            'norma' => config('fhir.norma_231'),
             'nid' => config('fhir.nid'),
             'coreVersion' => config('fhir.core_version'),
             'coreArtifactsUrl' => config('fhir.core_artifacts_url'),

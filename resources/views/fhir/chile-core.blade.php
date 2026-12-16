@@ -15,6 +15,9 @@
                     </h1>
                 </div>
                 <div class="card-body">
+                    <div class="alert alert-warning">
+                        El Core Chileno 1.9.3 es una guía de HL7 Chile. No es la Guía de Estándares de Información de Salud (EIS) del MINSAL, que traduce la Norma Técnica 231 v4.0 a perfiles de tipo de dato y terminologías. Se complementan. Ver el <a href="{{ route('fhir.nodo') }}">marco normativo en /fhir/nodo</a>.
+                    </div>
                     <div class="row">
                         <div class="col-md-8">
                             <h2>Descripción</h2>

@@ -198,11 +198,57 @@ return [
         'visible' => 'La ley no exige FHIR ni el NID.',
         'standard' => 'El estándar técnico lo fija el reglamento del artículo 13. Esta página no lo da por publicado.',
         'hl7' => [
-            'law' => 'La ley no exige HL7.',
+            'law' => 'La ley no exige HL7. Lo nombra la Norma Técnica 231.',
             'guideline' => 'El lineamiento del Ministerio ya eligió FHIR R4, y por eso el sitio lo enseña.',
             'url' => 'https://interoperabilidad.minsal.cl/docs/especificacion-de-la-arquitectura/estandares-perfiles.html',
             'detail' => 'Quien sí nombra HL7 es el lineamiento de arquitectura del Ministerio, no la ley. Dice que el Ministerio decidió usar FHIR R4 como estándar sintáctico, porque es la versión que HL7 revisó. El mismo texto pide adoptar estándares internacionales de organismos reconocidos. Eso no es la Ley 21.668. En la tramitación, un documento del Ministerio de marzo de 2024 propuso que los estándares consideraran versiones de organismos internacionales. Esa frase no está en la ley publicada.',
             'teaches' => 'La página enseña HL7 FHIR R4 y el Core como la vía que el Ministerio ya eligió para cumplir el deber de la ley. Esta página no dice que la ley exija HL7.',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Norma Técnica 231 (EIS v4.0, MINSAL)
+    |--------------------------------------------------------------------------
+    |
+    | Aprobada por el Decreto Exento N° 74 del 20 de noviembre de 2026. Publicada
+    | en el Diario Oficial N° 44.619 del 9 de diciembre de 2026, CVE 2910960.
+    | Deja sin efecto el Decreto Exento N° 9 de 2023. No es la Ley 21.668, no es
+    | el nodo del decreto 12, no es el NID y no reemplaza al Core 1.9.3.
+    |
+    */
+
+    'norma_231' => [
+        'name' => 'Norma Técnica 231, Estándares de Información en Salud v4.0',
+        'citation' => 'La aprueba el Decreto Exento N° 74, del 20 de noviembre de 2026, de la Subsecretaría de Salud Pública. Se publicó en el Diario Oficial N° 44.619 del 9 de diciembre de 2026 y deja sin efecto el Decreto Exento N° 9 de 2023.',
+        'scope' => 'Es la norma técnica del MINSAL que fija los conjuntos de datos y estándares semánticos del sector salud. No es la Ley 21.668, no es el nodo del decreto 12 y no es el reglamento del artículo 13 de la Ley 21.668.',
+        'alert_title' => 'La Ley 21.668 no nombra HL7. La Norma Técnica 231 sí.',
+        'alert_text' => 'La norma es de aplicación obligatoria para todos los establecimientos e instituciones de salud, públicos y privados. En la sección XII.A define HL7 FHIR como el estándar de interoperabilidad sintáctica. Los tipos de dato, la exigencia y la ocurrencia se leen con la semántica de las guías de implementación FHIR. Las tablas y codificaciones de la norma se representan en la Guía de Estándares de Información de Salud (EIS) del MINSAL.',
+        'rows' => [
+            ['point' => 'Norma', 'says' => 'Norma Técnica N° 231, Estándares de Información en Salud (EIS), v4.0.0'],
+            ['point' => 'La aprueba', 'says' => 'Decreto Exento N° 74, 20-11-2026, Subsecretaría de Salud Pública. Diario Oficial N° 44.619, 09-12-2026, CVE 2910960'],
+            ['point' => 'Alcance', 'says' => 'Aplicación obligatoria para todos los establecimientos e instituciones de salud, públicos y privados (sección V)'],
+            ['point' => 'Estándar de intercambio', 'says' => 'HL7 FHIR, estándar de interoperabilidad sintáctica; implementación mediante guías de implementación (sección XII.A)'],
+            ['point' => 'Guía EIS', 'says' => 'v1.0.0 STU 1, FHIR R4, activa desde 2026-11, paquete hl7.fhir.cl.minsal.eis#1.0.0'],
+            ['point' => 'Qué no es', 'says' => 'No es el reglamento del artículo 13 de la Ley 21.668, no es el nodo del decreto 12 y no es el Core Chileno'],
+        ],
+        'guide' => 'La guía EIS traduce los elementos de la norma a artefactos FHIR: CodeSystem, ValueSet, perfiles de tipo de dato, extensiones y modelos lógicos. Sus perfiles de tipo de dato incluyen el identificador del paciente, el nombre oficial, el nombre social y la dirección. Es una guía del MINSAL; el Core Chileno 1.9.3 es la guía de HL7 Chile para los recursos del Core. Se complementan: la Norma 231 y la guía EIS definen los datos y sus códigos; el Core perfila recursos como Patient o Encounter.',
+        'urls' => [
+            'ig' => 'https://interoperabilidad.minsal.cl/fhir/ig/eis/',
+            'implementation_guide' => 'https://interoperabilidad.minsal.cl/fhir/ig/eis/ImplementationGuide/hl7.fhir.cl.minsal.eis',
+            'framework' => 'https://interoperabilidad.minsal.cl/fhir/ig/eis/es/marco-normativo.html',
+            'csv' => 'https://deis.minsal.cl/centrofic/#documentacion',
+        ],
+        'training_notice' => 'La propia norma dice: «No debe utilizarse como material de referencia bibliográfica ni de formación en fundamentos de sistemas de información e interoperabilidad» (sección V). Este sitio explica los fundamentos y cita la norma; no la reemplaza.',
+        'v4_changes' => [
+            'Sistema de versionado de los anexos CSV.',
+            'Modelo de información y atributos para cada conjunto de datos.',
+            'Tipo de dato, exigencia y ocurrencia según HL7 FHIR.',
+            'Identificación: se agregan NIP, Número de Historia Clínica e IPE; el pasaporte suma país de emisión y fecha de caducidad; se elimina Edad.',
+            'Sociodemográficos: se agrega Sexo Registral; País de Origen pasa a País de Nacimiento.',
+            'Prestadores institucionales: se agrega Tipo Específico de Prestador; al proceso asistencial se agregan Atención de Urgencia y Servicios de Apoyo Clínico, Diagnóstico y Terapéutico.',
+            'Se agregan secciones de información geoespacial y de trazabilidad logística (GS1).',
+            'Terminologías: CIE-10, CIE-11, CIE-O, SNOMED CT y LOINC (se recomienda 2.82 o superior).',
         ],
     ],
 
