@@ -621,23 +621,35 @@ class FhirElearningSeeder extends Seeder
             'is_active' => true
         ]);
 
-        $moduloNid = Module::create([
-            'area_id' => $hospitalizado->id,
-            'name' => 'Nodo NID',
-            'slug' => 'nodo-nid',
-            'description' => 'La Ley 21.668 obliga a interoperar la ficha para la continuidad del cuidado. El NID identifica a la persona y no reemplaza la ficha.',
-            'objectives' => 'Leer los deberes de la Ley 21.668, sin tratar el reglamento del artículo 13 como publicado. El NID identifica a la persona. Consultar el MPI por el slice RUN, leer el OperationOutcome si el servidor rechaza, y no confundir el Core publicado 1.9.3 con el build del NID.',
-            'icon' => 'fas fa-project-diagram',
-            'order' => 4,
-            'is_active' => true
-        ]);
+        $this->sembrarNodoNid($hospitalizado, $patientResource);
 
-        Lesson::create([
-            'module_id' => $moduloNid->id,
-            'fhir_resource_id' => $patientResource->id,
-            'title' => 'Nodo NID',
-            'slug' => 'nodo-nid',
-            'content' => <<<'TEXT'
+        $this->sembrarLeccionesFundamentos($fundamentos, $patientResource, $primerPatient);
+    }
+
+    private function sembrarNodoNid($hospitalizado, $patientResource)
+    {
+        $moduloNid = Module::updateOrCreate(
+            ['slug' => 'nodo-nid'],
+            [
+                'area_id' => $hospitalizado->id,
+                'name' => 'Nodo NID',
+                'slug' => 'nodo-nid',
+                'description' => 'La Ley 21.668 obliga a interoperar la ficha para la continuidad del cuidado. La Norma Técnica 231 v4.0 nombra HL7 FHIR y su guía EIS es del MINSAL. El NID identifica a la persona y no reemplaza la ficha.',
+                'objectives' => 'Leer los deberes de la Ley 21.668, sin tratar el reglamento del artículo 13 como publicado. Distinguir la Ley 21.668 de la Norma Técnica 231 y de su guía EIS. El NID identifica a la persona. Consultar el MPI por el slice RUN, leer el OperationOutcome si el servidor rechaza, y no confundir el Core publicado 1.9.3 con el build del NID.',
+                'icon' => 'fas fa-project-diagram',
+                'order' => 4,
+                'is_active' => true
+            ]
+        );
+
+        Lesson::updateOrCreate(
+            ['slug' => 'nodo-nid'],
+            [
+                'module_id' => $moduloNid->id,
+                'fhir_resource_id' => $patientResource->id,
+                'title' => 'Nodo NID',
+                'slug' => 'nodo-nid',
+                'content' => <<<'TEXT'
 La Ley 21.668, Diario Oficial 28 de mayo de 2024, modifica la Ley 20.584. El texto está en https://www.bcn.cl/leychile/navegar?idNorma=1203827
 
 La ficha es el instrumento obligatorio. La custodia es de uno o más prestadores, los que hicieron las atenciones. La finalidad es integrar la información y permitir una atención continua, coordinada y centrada en la persona (artículo 12).
@@ -652,7 +664,11 @@ El acceso que la ley agrega: el Ministerio de Salud, la Superintendencia de Salu
 
 La ley no exige FHIR ni el NID. El estándar técnico lo fija el reglamento del artículo 13. Esta lección no lo da por publicado.
 
-La ley no exige HL7. El lineamiento del Ministerio ya eligió FHIR R4, y por eso el sitio lo enseña. La ley obliga a interoperar y no nombra HL7. Quien sí lo nombra es el lineamiento de arquitectura, no la ley: https://interoperabilidad.minsal.cl/docs/especificacion-de-la-arquitectura/estandares-perfiles.html Ahí dice que el Ministerio decidió usar FHIR R4 como estándar sintáctico, porque es la versión que HL7 revisó. Eso no es la Ley 21.668. Esta lección no dice que la ley exija HL7.
+La ley no exige HL7. Lo nombran la Norma Técnica 231 y el lineamiento del Ministerio, que ya eligió FHIR R4 y por eso el sitio lo enseña. La ley obliga a interoperar y no nombra HL7. El lineamiento de arquitectura dice que el Ministerio decidió usar FHIR R4 como estándar sintáctico, porque es la versión que HL7 revisó: https://interoperabilidad.minsal.cl/docs/especificacion-de-la-arquitectura/estandares-perfiles.html Eso no es la Ley 21.668. Esta lección no dice que la ley exija HL7.
+
+La ley no exige HL7; la Norma Técnica 231 sí lo nombra. La guía EIS es v1.0.0 sobre FHIR R4 y no es el Core 1.9.3.
+
+La Norma Técnica N° 231, Estándares de Información en Salud (EIS) v4.0, la aprueba el Decreto Exento N° 74 del 20 de noviembre de 2026, de la Subsecretaría de Salud Pública. Se publicó en el Diario Oficial N° 44.619 del 9 de diciembre de 2026 y deja sin efecto el Decreto Exento N° 9 de 2023. Es de aplicación obligatoria para todos los establecimientos e instituciones de salud, públicos y privados. En la sección XII.A define HL7 FHIR como estándar de interoperabilidad sintáctica y su guía es la Guía EIS del MINSAL, v1.0.0 STU 1 sobre FHIR R4 (https://interoperabilidad.minsal.cl/fhir/ig/eis/). No es el reglamento del artículo 13 de la Ley 21.668, no es el nodo del decreto 12 y no es el NID. Tampoco reemplaza al Core Chileno.
 
 Dos prestadores intercambian solo lo necesario para la continuidad del cuidado, a quien el artículo 13 autoriza. El NID sirve para identificar a la persona, no reemplaza la ficha.
 
@@ -664,111 +680,203 @@ Si el servidor rechaza la consulta o el recurso, la respuesta que hay que leer e
 
 El Core que esta plataforma enseña como publicado es el 1.9.3. El paciente MINSALPaciente del NID 0.4.9 es un build continuo: no es una publicación autorizada y se apoya en el Core del build continuo, no en el 1.9.3. No hay que confundirlos. La ficha de referencia está en /fhir/nodo.
 TEXT,
-            'learning_objectives' => "1) Leer los deberes de la Ley 21.668: continuidad del cuidado, quince años y Ley 19.628\n2) La ley no exige HL7; el lineamiento del Ministerio ya eligió FHIR R4\n3) Consultar el MPI por el slice RUN, sin un system inventado\n4) Leer OperationOutcome.issue si el servidor rechaza",
-            'interactive_examples' => [
-                [
-                    'title' => 'Paciente de ejemplo, incompleto',
-                    'description' => 'No es una consulta al MPI y no valida.',
-                    'fhir_data' => $patientResource->example_data
-                ]
-            ],
-            'quiz_questions' => [
-                [
-                    'question' => 'Según el texto publicado, ¿la Ley 21.668 nombra HL7?',
-                    'options' => [
-                        'No. La ley no exige HL7. El lineamiento del Ministerio ya eligió FHIR R4',
-                        'Sí, el Diario Oficial nombra HL7',
-                        'Sí, el artículo 13 nombra el NID',
-                        'Sí, el artículo 12 nombra el Core 1.9.3',
+                'learning_objectives' => "1) Leer los deberes de la Ley 21.668: continuidad del cuidado, quince años y Ley 19.628\n2) Distinguir la Ley 21.668 de la Norma Técnica 231: la ley no exige HL7; la norma sí lo nombra\n3) Saber que la guía EIS es v1.0.0 sobre FHIR R4 y no es el Core 1.9.3\n4) Consultar el MPI por el slice RUN, sin un system inventado\n5) Leer OperationOutcome.issue si el servidor rechaza",
+                'interactive_examples' => [
+                    [
+                        'title' => 'Paciente de ejemplo, incompleto',
+                        'description' => 'No es una consulta al MPI y no valida.',
+                        'fhir_data' => $patientResource->example_data
+                    ]
+                ],
+                'quiz_questions' => [
+                    [
+                        'question' => 'Según el texto publicado, ¿la Ley 21.668 nombra HL7?',
+                        'options' => [
+                            'No. La ley no exige HL7. Lo nombra la Norma Técnica 231 y el lineamiento del Ministerio eligió FHIR R4',
+                            'Sí, el Diario Oficial nombra HL7',
+                            'Sí, el artículo 13 nombra el NID',
+                            'Sí, el artículo 12 nombra el Core 1.9.3',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'La ley no exige HL7. La Norma Técnica 231 v4.0 sí nombra HL7 FHIR como estándar de interoperabilidad sintáctica, y el lineamiento de arquitectura del Ministerio eligió FHIR R4. La ley no exige FHIR ni el NID.'
                     ],
-                    'correct_answer' => 0,
-                    'explanation' => 'La ley no exige HL7. El lineamiento del Ministerio ya eligió FHIR R4, y por eso el sitio lo enseña. La ley no exige FHIR ni el NID.'
+                    [
+                        'question' => 'Si el servidor rechaza la consulta al MPI, ¿qué se lee?',
+                        'options' => ['OperationOutcome, con issue 1..*', 'Un Condition de diagnóstico', 'El Core 1.9.3 como si fuera el rechazo', 'Un Bundle sin type'],
+                        'correct_answer' => 0,
+                        'explanation' => 'La respuesta de error es un OperationOutcome. issue es 1..*. No es un diagnóstico. Bundle.type, cuando hay paquete, es 1..1.'
+                    ],
+                    [
+                        'question' => 'El paciente del NID 0.4.9, ¿sobre qué guía está?',
+                        'options' => ['El build continuo del NID, no el Core 1.9.3 publicado', 'El Core publicado 1.9.3', 'Una URI fija de RUN', 'El nodo laboral-previsional'],
+                        'correct_answer' => 0,
+                        'explanation' => '0.4.9 es build continuo, no publicación autorizada. Se apoya en el Core del build continuo, no en el 1.9.3.'
+                    ],
+                    [
+                        'question' => '¿Qué norma sí nombra HL7 FHIR como estándar sintáctico?',
+                        'options' => [
+                            'La Norma Técnica 231 v4.0, obligatoria para los establecimientos',
+                            'La Ley 21.668',
+                            'El decreto 12 del Estado',
+                            'El NID',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'La Ley 21.668 no nombra HL7. La Norma Técnica 231 v4.0 lo nombra en la sección XII.A y es obligatoria para todos los establecimientos e instituciones de salud, públicos y privados.'
+                    ]
                 ],
-                [
-                    'question' => 'Si el servidor rechaza la consulta al MPI, ¿qué se lee?',
-                    'options' => ['OperationOutcome, con issue 1..*', 'Un Condition de diagnóstico', 'El Core 1.9.3 como si fuera el rechazo', 'Un Bundle sin type'],
-                    'correct_answer' => 0,
-                    'explanation' => 'La respuesta de error es un OperationOutcome. issue es 1..*. No es un diagnóstico. Bundle.type, cuando hay paquete, es 1..1.'
-                ],
-                [
-                    'question' => 'El paciente del NID 0.4.9, ¿sobre qué guía está?',
-                    'options' => ['El build continuo del NID, no el Core 1.9.3 publicado', 'El Core publicado 1.9.3', 'Una URI fija de RUN', 'El nodo laboral-previsional'],
-                    'correct_answer' => 0,
-                    'explanation' => '0.4.9 es build continuo, no publicación autorizada. Se apoya en el Core del build continuo, no en el 1.9.3.'
-                ]
-            ],
-            'estimated_duration' => 20,
-            'order' => 1,
-            'is_active' => true
-        ]);
-
-        $this->sembrarLeccionesFundamentos($fundamentos, $patientResource, $primerPatient);
+                'estimated_duration' => 20,
+                'order' => 1,
+                'is_active' => true
+            ]
+        );
     }
 
     private function sembrarLeccionesFundamentos($fundamentos, $patientResource, $primerPatient)
     {
-        $moduloFundamentos = Module::create([
-            'area_id' => $fundamentos->id,
-            'name' => 'Antes del JSON',
-            'slug' => 'fundamentos',
-            'description' => 'El porqué, el perfil, el árbol y el identificador. El JSON va al final.',
-            'objectives' => "1) Decir por qué dos sistemas necesitan un paciente común\n2) Leer un recurso como árbol antes de escribir\n3) Ver un solo JSON al final",
-            'icon' => 'fas fa-book-open',
-            'order' => 1,
-            'is_active' => true
-        ]);
+        $moduloFundamentos = Module::updateOrCreate(
+            ['slug' => 'fundamentos'],
+            [
+                'area_id' => $fundamentos->id,
+                'name' => 'Antes del JSON',
+                'slug' => 'fundamentos',
+                'description' => 'El porqué, la Norma 231, el perfil, el árbol y el identificador. El JSON va al final.',
+                'objectives' => "1) Decir por qué dos sistemas necesitan un paciente común\n2) Distinguir la Ley 21.668 de la Norma Técnica 231 y separar la guía EIS del Core\n3) Leer un recurso como árbol antes de escribir\n4) Ver un solo JSON al final",
+                'icon' => 'fas fa-book-open',
+                'order' => 1,
+                'is_active' => true
+            ]
+        );
 
-        Lesson::create([
-            'module_id' => $moduloFundamentos->id,
-            'fhir_resource_id' => $patientResource->id,
-            'title' => 'Por qué se intercambia',
-            'slug' => 'por-que-interoperar',
-            'content' => <<<'TEXT'
+        Lesson::updateOrCreate(
+            ['slug' => 'por-que-interoperar'],
+            [
+                'module_id' => $moduloFundamentos->id,
+                'fhir_resource_id' => $patientResource->id,
+                'title' => 'Por qué se intercambia',
+                'slug' => 'por-que-interoperar',
+                'content' => <<<'TEXT'
 Dos sistemas no comparten la misma base. El hospital tiene su ficha. El centro médico tiene otra. Si la persona llega a urgencia, el segundo sistema no ve la ficha del primero salvo que alguien se la entregue.
 
 La Ley 21.668 obliga al prestador a interoperar la ficha para la continuidad del cuidado, a conservarla al menos quince años y a cumplir la Ley 19.628. El texto no nombra FHIR, HL7 ni el Core. El enlace es https://www.bcn.cl/leychile/navegar?idNorma=1203827. El estándar técnico lo fija el reglamento del artículo 13. Esta lección no lo da por publicado.
 
-Quien eligió el formato es el lineamiento de arquitectura del Ministerio de Salud. Dice que el estándar sintáctico es FHIR R4. El enlace es https://interoperabilidad.minsal.cl/docs/especificacion-de-la-arquitectura/estandares-perfiles.html. Por eso este sitio enseña FHIR. No porque la ley lo diga.
+La Ley 21.668 no nombra FHIR, HL7 ni el Core: https://www.bcn.cl/leychile/navegar?idNorma=1203827 . El estándar técnico que la ley encarga al reglamento del artículo 13 no consta publicado. Aparte, el MINSAL aprobó la Norma Técnica 231 v4.0, obligatoria para todos los establecimientos, que sí nombra HL7 FHIR como estándar de interoperabilidad sintáctica. La aprueba el Decreto Exento N° 74 del 20 de noviembre de 2026 y su guía FHIR R4 es la Guía EIS: https://interoperabilidad.minsal.cl/fhir/ig/eis/ . El lineamiento de arquitectura del Ministerio también eligió FHIR R4.
 
 El perfil nacional publicado que vamos a usar es el Core Chileno 1.9.3, CL Paciente: https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl. Un JSON es solo la forma de escribir ese modelo. Antes de ver una llave hay que saber qué se está identificando y por qué el otro sistema lo puede reconocer.
 TEXT,
-            'learning_objectives' => "1) Decir por qué dos sistemas necesitan un paciente común\n2) Separar la ley, el lineamiento y el Core\n3) Dejar el JSON para el final del módulo",
-            'interactive_examples' => null,
-            'quiz_questions' => [
-                [
-                    'question' => '¿La Ley 21.668 exige FHIR?',
-                    'options' => [
-                        'No. Obliga a interoperar la ficha y no nombra FHIR.',
-                        'Sí, nombra FHIR R4.',
-                        'Sí, nombra el Core 1.9.3.',
-                        'Sí, nombra el nodo del decreto 12.',
+                'learning_objectives' => "1) Decir por qué dos sistemas necesitan un paciente común\n2) Separar la ley, la Norma 231, el lineamiento y el Core\n3) Dejar el JSON para el final del módulo",
+                'interactive_examples' => null,
+                'quiz_questions' => [
+                    [
+                        'question' => '¿La Ley 21.668 exige FHIR?',
+                        'options' => [
+                            'No. Obliga a interoperar la ficha y no nombra FHIR.',
+                            'Sí, nombra FHIR R4.',
+                            'Sí, nombra el Core 1.9.3.',
+                            'Sí, nombra el nodo del decreto 12.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'La ley no nombra FHIR. Sí lo hace la Norma Técnica 231 v4.0, obligatoria para los establecimientos, y el lineamiento de arquitectura eligió FHIR R4.'
                     ],
-                    'correct_answer' => 0,
-                    'explanation' => 'La ley no nombra FHIR. Quien eligió FHIR R4 es el lineamiento del Ministerio.'
+                    [
+                        'question' => '¿Qué es el JSON en este módulo?',
+                        'options' => [
+                            'La escritura del modelo, y va al final.',
+                            'El modelo mismo.',
+                            'La ley.',
+                            'El identificador de la persona.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'El JSON escribe un recurso. No reemplaza la razón del intercambio ni el perfil.'
+                    ]
                 ],
-                [
-                    'question' => '¿Qué es el JSON en este módulo?',
-                    'options' => [
-                        'La escritura del modelo, y va al final.',
-                        'El modelo mismo.',
-                        'La ley.',
-                        'El identificador de la persona.',
-                    ],
-                    'correct_answer' => 0,
-                    'explanation' => 'El JSON escribe un recurso. No reemplaza la razón del intercambio ni el perfil.'
-                ]
-            ],
-            'estimated_duration' => 20,
-            'order' => 1,
-            'is_active' => true
-        ]);
+                'estimated_duration' => 20,
+                'order' => 1,
+                'is_active' => true
+            ]
+        );
 
-        Lesson::create([
-            'module_id' => $moduloFundamentos->id,
-            'fhir_resource_id' => $patientResource->id,
-            'title' => 'Recurso, perfil e instancia',
-            'slug' => 'recurso-perfil-instancia',
-            'content' => <<<'TEXT'
+        Lesson::updateOrCreate(
+            ['slug' => 'norma-231'],
+            [
+                'module_id' => $moduloFundamentos->id,
+                'fhir_resource_id' => $patientResource->id,
+                'title' => 'La Norma Técnica 231',
+                'slug' => 'norma-231',
+                'content' => <<<'TEXT'
+La Ley 21.668 obliga a interoperar la ficha para la continuidad del cuidado. No nombra HL7 ni FHIR. Aparte de la ley existe una norma técnica del Ministerio de Salud que sí lo hace.
+
+Se llama Norma Técnica N° 231, Estándares de Información en Salud (EIS), versión 4.0. La aprobó el Decreto Exento N° 74, del 20 de noviembre de 2026, y se publicó en el Diario Oficial N° 44.619 del 9 de diciembre de 2026. Deja sin efecto el Decreto Exento N° 9 de 2023.
+
+La norma es de aplicación obligatoria para todos los establecimientos e instituciones de salud del país, públicos y privados. No es el reglamento del artículo 13 de la Ley 21.668, no es el nodo del decreto 12 y no es el NID. Tampoco reemplaza al Core Chileno.
+
+¿Qué fija? Los conjuntos de datos y sus estándares semánticos: cómo se identifica a las personas y a los prestadores, qué datos sociodemográficos se registran, cómo se codifican los diagnósticos y exámenes, y cómo se ordenan la dirección y la trazabilidad logística.
+
+En la sección XII.A la norma llama a HL7 FHIR el estándar de interoperabilidad sintáctica. Define cada elemento con tipo de dato, exigencia y ocurrencia:
+
+- Exigencia: Obligatorio u Opcional.
+- Ocurrencia: Única o Múltiple.
+
+Esa es la misma idea que la cardinalidad de FHIR. Obligatorio pide al menos un valor; Opcional permite ninguno. Única permite hasta uno; Múltiple permite más de uno. La norma no escribe 0..1 ni 1..*: lo dice con palabras, y la guía EIS lo traduce a artefactos FHIR.
+
+La guía EIS es v1.0.0 STU 1, sobre FHIR R4. Publica CodeSystem, ValueSet, perfiles de tipo de dato, extensiones y modelos lógicos. Por ejemplo, su perfil de identificador de paciente usa un catálogo que incluye RUN, NIP, Número de Historia Clínica e IPE. Ese catálogo no es el CSTipoIdentificador del Core Chileno: son listas distintas y no se mezclan. La guía EIS no fija un system para el RUN, así que no se inventa una URI.
+
+La guía EIS no es el Core Chileno. La EIS es del MINSAL y describe los datos y sus códigos. El Core 1.9.3 es de HL7 Chile y perfila recursos como Patient o Encounter. Se usan juntos.
+
+La propia norma dice que no debe usarse como material de formación en fundamentos. Por eso esta lección explica, y la fuente que manda es el texto oficial: https://interoperabilidad.minsal.cl/fhir/ig/eis/es/marco-normativo.html
+
+Enlaces: guía EIS https://interoperabilidad.minsal.cl/fhir/ig/eis/ ; listas oficiales https://deis.minsal.cl/centrofic/#documentacion
+TEXT,
+                'learning_objectives' => "1) Decir quién aprueba la Norma 231 y a quién obliga\n2) Leer exigencia y ocurrencia como la cardinalidad que se verá en el JSON\n3) Separar la guía EIS del MINSAL del Core Chileno",
+                'interactive_examples' => null,
+                'quiz_questions' => [
+                    [
+                        'question' => '¿Qué norma sí nombra HL7 FHIR como estándar sintáctico?',
+                        'options' => [
+                            'La Norma Técnica 231 v4.0, obligatoria para los establecimientos.',
+                            'La Ley 21.668.',
+                            'El Decreto 12 del Estado.',
+                            'El NID del MINSAL.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'La Ley 21.668 no nombra HL7. Lo nombra la Norma Técnica 231 v4.0, obligatoria para todos los establecimientos e instituciones de salud, públicos y privados.'
+                    ],
+                    [
+                        'question' => 'En la Norma 231, ¿qué significa que un elemento sea Obligatorio y Único?',
+                        'options' => [
+                            'Debe aparecer a lo menos una vez y no se repite.',
+                            'Puede no aparecer y puede repetirse.',
+                            'Debe aparecer una sola vez y puede repetirse.',
+                            'No tiene cardinalidad.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'Obligatorio pide al menos un valor y Único permite hasta uno. Es la misma idea de 1..1 en FHIR.'
+                    ],
+                    [
+                        'question' => '¿La guía EIS es el Core Chileno?',
+                        'options' => [
+                            'No. La EIS es del MINSAL y describe datos y códigos; el Core 1.9.3 es de HL7 Chile y perfila recursos.',
+                            'Sí, la EIS es el Core 1.9.3 con otro nombre.',
+                            'Sí, el MINSAL publica el Core Chileno.',
+                            'No. La EIS es una ley.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'La EIS es del MINSAL y traduce la Norma 231 a perfiles de tipo de dato y terminologías. El Core 1.9.3 es de HL7 Chile. Se complementan.'
+                    ]
+                ],
+                'estimated_duration' => 20,
+                'order' => 2,
+                'is_active' => true
+            ]
+        );
+
+        Lesson::updateOrCreate(
+            ['slug' => 'recurso-perfil-instancia'],
+            [
+                'module_id' => $moduloFundamentos->id,
+                'fhir_resource_id' => $patientResource->id,
+                'title' => 'Recurso, perfil e instancia',
+                'slug' => 'recurso-perfil-instancia',
+                'content' => <<<'TEXT'
 Un recurso es el tipo de cosa. Patient es la persona que recibe atención: datos demográficos y administrativos, no el diagnóstico ni el encuentro.
 
 Un perfil aprieta ese tipo para un país o un caso. El perfil que usamos se llama CL Paciente. Su URL canónica, leída en la guía 1.9.3, es https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl. No se usa el nombre ClPatient: esa URL no está en el Core publicado.
@@ -777,43 +885,46 @@ Una instancia es una persona concreta escrita según ese perfil. Cuando la insta
 
 Patient.id es el id de esa instancia dentro de un servidor. Sirve para que, en ese servidor, un encuentro apunte a este paciente. No es el RUN. Otro servidor puede usar otro id para la misma persona. Por eso la identidad que viaja entre sistemas no es el id.
 TEXT,
-            'learning_objectives' => "1) Distinguir recurso, perfil e instancia\n2) Leer la URL canónica de CL Paciente\n3) Separar el id del servidor y la identidad de la persona",
-            'interactive_examples' => null,
-            'quiz_questions' => [
-                [
-                    'question' => '¿Qué es CL Paciente?',
-                    'options' => [
-                        'El perfil chileno del recurso Patient.',
-                        'Un JSON de ejemplo.',
-                        'El id del servidor.',
-                        'La Ley 21.668.',
+                'learning_objectives' => "1) Distinguir recurso, perfil e instancia\n2) Leer la URL canónica de CL Paciente\n3) Separar el id del servidor y la identidad de la persona",
+                'interactive_examples' => null,
+                'quiz_questions' => [
+                    [
+                        'question' => '¿Qué es CL Paciente?',
+                        'options' => [
+                            'El perfil chileno del recurso Patient.',
+                            'Un JSON de ejemplo.',
+                            'El id del servidor.',
+                            'La Ley 21.668.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'CL Paciente es el perfil. La URL canónica es CorePacienteCl en el Core 1.9.3.'
                     ],
-                    'correct_answer' => 0,
-                    'explanation' => 'CL Paciente es el perfil. La URL canónica es CorePacienteCl en el Core 1.9.3.'
+                    [
+                        'question' => '¿Qué es Patient.id?',
+                        'options' => [
+                            'El id de la instancia en un servidor.',
+                            'El RUN.',
+                            'El nombre oficial.',
+                            'El perfil.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'El id local no identifica a la persona fuera de ese servidor.'
+                    ]
                 ],
-                [
-                    'question' => '¿Qué es Patient.id?',
-                    'options' => [
-                        'El id de la instancia en un servidor.',
-                        'El RUN.',
-                        'El nombre oficial.',
-                        'El perfil.',
-                    ],
-                    'correct_answer' => 0,
-                    'explanation' => 'El id local no identifica a la persona fuera de ese servidor.'
-                ]
-            ],
-            'estimated_duration' => 20,
-            'order' => 2,
-            'is_active' => true
-        ]);
+                'estimated_duration' => 20,
+                'order' => 3,
+                'is_active' => true
+            ]
+        );
 
-        Lesson::create([
-            'module_id' => $moduloFundamentos->id,
-            'fhir_resource_id' => $patientResource->id,
-            'title' => 'El árbol de nodos',
-            'slug' => 'arbol-de-nodos',
-            'content' => <<<'TEXT'
+        Lesson::updateOrCreate(
+            ['slug' => 'arbol-de-nodos'],
+            [
+                'module_id' => $moduloFundamentos->id,
+                'fhir_resource_id' => $patientResource->id,
+                'title' => 'El árbol de nodos',
+                'slug' => 'arbol-de-nodos',
+                'content' => <<<'TEXT'
 Un recurso es un árbol. Cada nodo tiene nombre, cardinalidad y tipo.
 
 La cardinalidad dice cuántas veces puede aparecer. 0..1 es opcional, una vez. 1..1 es obligatorio, una vez. 0..* es una lista que puede venir vacía. 1..* es una lista con al menos un elemento.
@@ -832,38 +943,41 @@ El texto del perfil, en identifier, dice además: de poseer una cédula de ident
 
 Cuando más adelante se escriba JSON, cada nodo de este árbol será una clave. Una cardinalidad con * será un arreglo. Una cardinalidad 0..1 será un objeto o un valor, o no estará.
 TEXT,
-            'learning_objectives' => "1) Leer un recurso como árbol\n2) Usar la cardinalidad antes de escribir\n3) Ver que un hijo solo existe dentro de su padre",
-            'interactive_examples' => null,
-            'quiz_questions' => [
-                [
-                    'question' => 'En CL Paciente 1.9.3, ¿cuál es la cardinalidad de Patient.name?',
-                    'options' => ['0..*', '1..1', '1..*', '0..0'],
-                    'correct_answer' => 0,
-                    'explanation' => 'El nombre no es obligatorio.'
-                ],
-                [
-                    'question' => '¿Dónde vive el segundo apellido?',
-                    'options' => [
-                        'En la extensión SegundoApellido, sobre family del nombre oficial.',
-                        'En un segundo family.',
-                        'En identifier.',
-                        'En Patient.id.',
+                'learning_objectives' => "1) Leer un recurso como árbol\n2) Usar la cardinalidad antes de escribir\n3) Ver que un hijo solo existe dentro de su padre",
+                'interactive_examples' => null,
+                'quiz_questions' => [
+                    [
+                        'question' => 'En CL Paciente 1.9.3, ¿cuál es la cardinalidad de Patient.name?',
+                        'options' => ['0..*', '1..1', '1..*', '0..0'],
+                        'correct_answer' => 0,
+                        'explanation' => 'El nombre no es obligatorio.'
                     ],
-                    'correct_answer' => 0,
-                    'explanation' => 'El primer apellido va en family. El segundo va en la extensión.'
-                ]
-            ],
-            'estimated_duration' => 20,
-            'order' => 3,
-            'is_active' => true
-        ]);
+                    [
+                        'question' => '¿Dónde vive el segundo apellido?',
+                        'options' => [
+                            'En la extensión SegundoApellido, sobre family del nombre oficial.',
+                            'En un segundo family.',
+                            'En identifier.',
+                            'En Patient.id.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'El primer apellido va en family. El segundo va en la extensión.'
+                    ]
+                ],
+                'estimated_duration' => 20,
+                'order' => 4,
+                'is_active' => true
+            ]
+        );
 
-        Lesson::create([
-            'module_id' => $moduloFundamentos->id,
-            'fhir_resource_id' => $patientResource->id,
-            'title' => 'El identificador y los otros nodos',
-            'slug' => 'identificador-entre-nodos',
-            'content' => <<<'TEXT'
+        Lesson::updateOrCreate(
+            ['slug' => 'identificador-entre-nodos'],
+            [
+                'module_id' => $moduloFundamentos->id,
+                'fhir_resource_id' => $patientResource->id,
+                'title' => 'El identificador y los otros nodos',
+                'slug' => 'identificador-entre-nodos',
+                'content' => <<<'TEXT'
 El otro sistema no recibe la base. Recibe nodos. Para reconocer a la misma persona necesita un identificador que ambos entiendan, no el id interno de un servidor.
 
 identifier es la lista. Cada elemento de la lista es un nodo identificador, con sus propios hijos:
@@ -883,44 +997,60 @@ El ejemplo publicado del Core, Patient/PacienteCL, hace otra cosa en type: pone 
 La lección que está hoy en el sitio junta en un solo identificador el tipo MR, un system de hospital y un value con forma de RUN. Eso mezcla la ficha local y el RUN. El otro nodo no puede saber cuál de las dos cosas recibió.
 
 Los otros recursos no copian al paciente. Lo apuntan. Encounter.subject es una referencia al paciente. Dentro de un servidor, la referencia usa el id local, por ejemplo Patient/ejemplo. Entre dos servidores, el que recibe busca por el identificador y después usa el id que él mismo guardó. Patient.id no viaja como RUN. El RUN viaja en un nodo identifier.
-TEXT,
-            'learning_objectives' => "1) Leer los hijos de un identifier\n2) Separar el RUN de la ficha local\n3) Ver cómo otro recurso apunta al paciente",
-            'interactive_examples' => null,
-            'quiz_questions' => [
-                [
-                    'question' => '¿Qué hace único a un value?',
-                    'options' => [
-                        'El system donde vive. El value solo no alcanza.',
-                        'El value, en cualquier system.',
-                        'Patient.id.',
-                        'El nombre.',
-                    ],
-                    'correct_answer' => 0,
-                    'explanation' => 'system es el espacio de nombres. El mismo número en otro system es otro identificador.'
-                ],
-                [
-                    'question' => 'Si hay RUN y ficha local, ¿cuántos nodos identifier corresponden?',
-                    'options' => [
-                        'Dos, hermanos dentro de la lista.',
-                        'Uno, con el RUN en el tipo MR.',
-                        'Ninguno, porque name basta.',
-                        'Uno, y el RUN va en Patient.id.',
-                    ],
-                    'correct_answer' => 0,
-                    'explanation' => 'Son dos identificadores. MR y el código 12 hablan de la ficha local, no del RUN.'
-                ]
-            ],
-            'estimated_duration' => 20,
-            'order' => 4,
-            'is_active' => true
-        ]);
 
-        Lesson::create([
-            'module_id' => $moduloFundamentos->id,
-            'fhir_resource_id' => $patientResource->id,
-            'title' => 'El primer JSON',
-            'slug' => 'primer-json',
-            'content' => <<<'TEXT'
+La Norma Técnica 231 v4.0 trae otro catálogo de tipos de identificador, publicado en la guía EIS. Incluye RUN (1), RUN Materno/Progenitor (2), Número de Pasaporte (4), Número de Documento Identificador de País de Origen (5), Número de Identificador Provisorio (NIP, 6), Número de Historia Clínica (7) e Identificación Provisoria del Estudiante (IPE, 8). Es un sistema de códigos del MINSAL, distinto del CSTipoIdentificador del Core. No se mezclan. La guía EIS no fija un system para el RUN; sigue sin inventarse una URI. El perfil de la EIS se llama DEIS Identificador Paciente; el que agrega el dígito verificador es DEIS Identificador Paciente con dígito y usa la extensión http://hl7.org/fhir/StructureDefinition/identifier-checkDigit.
+TEXT,
+                'learning_objectives' => "1) Leer los hijos de un identifier\n2) Separar el RUN de la ficha local\n3) Ver cómo otro recurso apunta al paciente\n4) Separar el catálogo de la EIS del CSTipoIdentificador del Core",
+                'interactive_examples' => null,
+                'quiz_questions' => [
+                    [
+                        'question' => '¿Qué hace único a un value?',
+                        'options' => [
+                            'El system donde vive. El value solo no alcanza.',
+                            'El value, en cualquier system.',
+                            'Patient.id.',
+                            'El nombre.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'system es el espacio de nombres. El mismo número en otro system es otro identificador.'
+                    ],
+                    [
+                        'question' => 'Si hay RUN y ficha local, ¿cuántos nodos identifier corresponden?',
+                        'options' => [
+                            'Dos, hermanos dentro de la lista.',
+                            'Uno, con el RUN en el tipo MR.',
+                            'Ninguno, porque name basta.',
+                            'Uno, y el RUN va en Patient.id.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'Son dos identificadores. MR y el código 12 hablan de la ficha local, no del RUN.'
+                    ],
+                    [
+                        'question' => '¿Cuál es la relación entre el catálogo de identificadores de la EIS y el CSTipoIdentificador del Core?',
+                        'options' => [
+                            'Son catálogos distintos; no se mezclan.',
+                            'La EIS reemplaza al CSTipoIdentificador del Core.',
+                            'Son el mismo catálogo con otro nombre.',
+                            'El Core usa los códigos de la EIS.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'La EIS es un catálogo del MINSAL, publicado en la guía EIS. El CSTipoIdentificador es del Core Chileno. Son listas distintas y no se mezclan. La EIS no fija un system para el RUN.'
+                    ]
+                ],
+                'estimated_duration' => 20,
+                'order' => 5,
+                'is_active' => true
+            ]
+        );
+
+        Lesson::updateOrCreate(
+            ['slug' => 'primer-json'],
+            [
+                'module_id' => $moduloFundamentos->id,
+                'fhir_resource_id' => $patientResource->id,
+                'title' => 'El primer JSON',
+                'slug' => 'primer-json',
+                'content' => <<<'TEXT'
 Este es el primer JSON del curso. Cada clave es un nodo del árbol. El arreglo identifier tiene dos nodos hermanos.
 
 id es ejemplo. Es el id de esta instancia en un servidor de práctica. No es el RUN.
@@ -937,42 +1067,43 @@ No vienen gender, birthDate ni address. En el perfil son 0..1. Esta lección no 
 
 El ejemplo publicado agrega, en el tipo del documento, el código NNCHL y la extensión CodigoPaises. No está en este JSON a propósito. Se lee en https://hl7chile.cl/fhir/ig/clcore/Patient-PacienteCL.json cuando haga falta el documento de otro país o el país de emisión.
 TEXT,
-            'learning_objectives' => "1) Reconocer en el JSON los nodos de las lecciones anteriores\n2) Separar id, RUN y ficha\n3) No tomar los system de ejemplo como URI oficiales",
-            'interactive_examples' => [
-                [
-                    'title' => 'JSON de esta lección',
-                    'description' => '',
-                    'fhir_text' => $primerPatient
-                ]
-            ],
-            'quiz_questions' => [
-                [
-                    'question' => 'En este JSON, ¿qué es id?',
-                    'options' => [
-                        'El id local de la instancia.',
-                        'El RUN.',
-                        'La ficha.',
-                        'El perfil.',
-                    ],
-                    'correct_answer' => 0,
-                    'explanation' => 'El RUN está en el primer identifier, con value ejemplo. id no es el RUN.'
+                'learning_objectives' => "1) Reconocer en el JSON los nodos de las lecciones anteriores\n2) Separar id, RUN y ficha\n3) No tomar los system de ejemplo como URI oficiales",
+                'interactive_examples' => [
+                    [
+                        'title' => 'JSON de esta lección',
+                        'description' => '',
+                        'fhir_text' => $primerPatient
+                    ]
                 ],
-                [
-                    'question' => '¿Por qué hay dos objetos dentro de identifier?',
-                    'options' => [
-                        'Porque el RUN y la ficha local son dos nodos.',
-                        'Porque el nombre se parte en dos.',
-                        'Porque Patient.id se repite.',
-                        'Porque name es 1..1.',
+                'quiz_questions' => [
+                    [
+                        'question' => 'En este JSON, ¿qué es id?',
+                        'options' => [
+                            'El id local de la instancia.',
+                            'El RUN.',
+                            'La ficha.',
+                            'El perfil.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'El RUN está en el primer identifier, con value ejemplo. id no es el RUN.'
                     ],
-                    'correct_answer' => 0,
-                    'explanation' => 'Cada objeto es un identificador. El system de cada uno es distinto.'
-                ]
-            ],
-            'estimated_duration' => 20,
-            'order' => 5,
-            'is_active' => true
-        ]);
+                    [
+                        'question' => '¿Por qué hay dos objetos dentro de identifier?',
+                        'options' => [
+                            'Porque el RUN y la ficha local son dos nodos.',
+                            'Porque el nombre se parte en dos.',
+                            'Porque Patient.id se repite.',
+                            'Porque name es 1..1.',
+                        ],
+                        'correct_answer' => 0,
+                        'explanation' => 'Cada objeto es un identificador. El system de cada uno es distinto.'
+                    ]
+                ],
+                'estimated_duration' => 20,
+                'order' => 6,
+                'is_active' => true
+            ]
+        );
     }
 
     private function sumarFundamentosEnBaseExistente()
@@ -992,8 +1123,9 @@ TEXT,
             $lesson->save();
         }
 
-        if (Lesson::where('slug', 'por-que-interoperar')->exists()) {
-            return;
+        $hospitalizado = Area::where('slug', 'hospitalizado')->first();
+        if ($hospitalizado) {
+            $this->sembrarNodoNid($hospitalizado, $patientResource);
         }
 
         $fundamentos = Area::where('slug', 'fundamentos')->first();
