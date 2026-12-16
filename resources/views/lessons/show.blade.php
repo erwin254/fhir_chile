@@ -51,97 +51,115 @@
     </div>
 </div>
 
-<div class="grid grid-2">
-    <!-- Contenido de la lección -->
-    <div class="card">
-        <div class="card-body">
-            <h2 class="mb-4">
-                <i class="fas fa-book me-2" style="color: {{ $lesson->module->area->color }};"></i>
-                Contenido de la Lección
-            </h2>
-            
-            <div class="mb-4" style="white-space: pre-line; line-height: 1.8; color: #374151; font-size: 1.05rem;">
-                {{ $lesson->content }}
-            </div>
+@php
+    $examples = is_array($lesson->interactive_examples) ? $lesson->interactive_examples : [];
+    $hasExamples = count($examples) > 0;
+    $normalizeJson = function ($value) use (&$normalizeJson) {
+        if (!is_array($value)) {
+            return $value;
+        }
+        if (array_is_list($value)) {
+            return array_map($normalizeJson, $value);
+        }
+        ksort($value);
+        foreach ($value as $key => $item) {
+            $value[$key] = $normalizeJson($item);
+        }
+        return $value;
+    };
+    $examplesRepeatResource = false;
+    if ($hasExamples && $lesson->fhirResource && !collect($examples)->contains(fn ($example) => !empty($example['fhir_text']))) {
+        $resourceJson = json_encode($normalizeJson($lesson->fhirResource->example_data));
+        $examplesRepeatResource = collect($examples)->every(function ($example) use ($resourceJson, $normalizeJson) {
+            return json_encode($normalizeJson($example['fhir_data'] ?? null)) === $resourceJson;
+        });
+    }
+@endphp
 
-            @if($lesson->learning_objectives)
-                <div class="p-4" style="background: #f0f9ff; border-radius: 12px; border-left: 4px solid {{ $lesson->module->area->color }};">
-                    <h3 class="mb-3" style="color: {{ $lesson->module->area->color }};">
-                        <i class="fas fa-bullseye me-2"></i> Objetivos de Aprendizaje
-                    </h3>
-                    <div style="white-space: pre-line; color: #374151; line-height: 1.6;">
-                        {{ $lesson->learning_objectives }}
-                    </div>
-                </div>
-            @endif
+<div class="card">
+    <div class="card-body">
+        <h2 class="mb-4">
+            <i class="fas fa-book me-2" style="color: {{ $lesson->module->area->color }};"></i>
+            Contenido de la Lección
+        </h2>
+
+        <div class="mb-4" style="white-space: pre-line; line-height: 1.8; color: #374151; font-size: 1.05rem;">
+            {{ $lesson->content }}
         </div>
-    </div>
 
-    <!-- Recurso FHIR -->
-    <div class="card">
-        <div class="card-body">
-            <h2 class="mb-4">
-                <i class="fas fa-code me-2" style="color: {{ $lesson->module->area->color }};"></i>
-                Recurso FHIR: {{ $lesson->fhirResource->name }}
-            </h2>
-            
-            <div class="mb-4">
+        @if($lesson->learning_objectives)
+            <div class="p-4" style="background: #f0f9ff; border-radius: 12px; border-left: 4px solid {{ $lesson->module->area->color }};">
+                <h3 class="mb-3" style="color: {{ $lesson->module->area->color }};">
+                    <i class="fas fa-bullseye me-2"></i> Objetivos de Aprendizaje
+                </h3>
+                <div style="white-space: pre-line; color: #374151; line-height: 1.6;">
+                    {{ $lesson->learning_objectives }}
+                </div>
+            </div>
+        @endif
+    </div>
+</div>
+
+@if($hasExamples && $examplesRepeatResource && $lesson->fhirResource)
+    <div class="mt-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="mb-4">
+                    <i class="fas fa-notes-medical me-2" style="color: {{ $lesson->module->area->color }};"></i>
+                    Recurso FHIR: {{ $lesson->fhirResource->name }}
+                </h2>
+
                 <div class="d-flex align-items-center gap-2 mb-3">
                     <span class="badge bg-primary fs-6 px-3 py-2">
                         {{ $lesson->fhirResource->resource_type }}
                     </span>
                     <span class="text-muted">{{ $lesson->fhirResource->name }}</span>
                 </div>
-                
+
                 <p class="text-muted mb-3">{{ $lesson->fhirResource->description }}</p>
-                
+
                 @if($lesson->fhirResource->explanation)
                     <div class="p-3 mb-3" style="background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
                         <h5 class="mb-2" style="color: #1e293b;">Explicación:</h5>
                         <p class="mb-0" style="color: #374151;">{{ $lesson->fhirResource->explanation }}</p>
                     </div>
                 @endif
-            </div>
 
-            <!-- Ejemplo JSON -->
-            <div class="mb-4">
-                <h4 class="mb-3" style="color: #1e293b;">
-                    <i class="fas fa-file-code me-2"></i> Ejemplo JSON
-                </h4>
-                <div class="p-3" style="background: #1e293b; color: #e2e8f0; border-radius: 8px; overflow-x: auto;">
-                    <pre class="mb-0" style="font-size: 0.875rem; line-height: 1.5;"><code>{{ json_encode($lesson->fhirResource->example_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</code></pre>
-                </div>
-            </div>
-
-            @if($lesson->fhirResource->chile_core_profile)
-                <div class="text-center">
+                @if($lesson->fhirResource->chile_core_profile)
                     <a href="{{ $lesson->fhirResource->chile_core_profile }}" target="_blank" class="btn btn-primary">
                         <i class="fas fa-external-link-alt me-2"></i> Ver Perfil Chileno
                     </a>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
     </div>
-</div>
+@endif
 
-@if($lesson->interactive_examples && count($lesson->interactive_examples) > 0)
+@if($hasExamples)
     <div class="mt-6">
         <div class="card">
             <div class="card-body">
-                <h2 class="mb-4">
-                    <i class="fas fa-play-circle me-2" style="color: {{ $lesson->module->area->color }};"></i>
-                    Ejemplos Interactivos
-                </h2>
-                
-                @foreach($lesson->interactive_examples as $index => $example)
+                @if(count($examples) > 1)
+                    <h2 class="mb-4">
+                        <i class="fas fa-file-code me-2" style="color: {{ $lesson->module->area->color }};"></i>
+                        Ejemplos
+                    </h2>
+                @endif
+
+                @foreach($examples as $example)
                     <div class="mb-4 border rounded-3 overflow-hidden">
                         <div class="p-3" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                            <h4 class="mb-2" style="color: #1e293b;">{{ $example['title'] }}</h4>
-                            <p class="mb-0 text-muted">{{ $example['description'] }}</p>
+                            <h2 class="mb-2" style="color: #1e293b; font-size: 1.25rem;">
+                                <i class="fas fa-file-code me-2" style="color: {{ $lesson->module->area->color }};"></i>
+                                {{ $example['title'] }}
+                            </h2>
+                            @if(!empty($example['description']))
+                                <p class="mb-0 text-muted">{{ $example['description'] }}</p>
+                            @endif
                         </div>
                         <div class="p-3">
                             <div class="p-3 rounded" style="background: #1e293b; color: #e2e8f0; overflow-x: auto;">
-                                <pre class="mb-0" style="font-size: 0.875rem; line-height: 1.5;"><code>{{ json_encode($example['fhir_data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</code></pre>
+                                <pre class="mb-0" style="font-size: 0.875rem; line-height: 1.5;"><code>@if(!empty($example['fhir_text'])){{ $example['fhir_text'] }}@else{{ json_encode($example['fhir_data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}@endif</code></pre>
                             </div>
                         </div>
                     </div>
